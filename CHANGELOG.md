@@ -1,5 +1,12 @@
 # Changelog / تغییرات
 
+## 1.4.0
+- QC/QA management playbook, updated quality sources, KPI dictionary and evidence registers.
+- Native expected-check/CAPA dashboard and independent sampling, capability, I-MR and DPMO helpers.
+- Regression fixes: invalid inputs block favorable production target/plan attainment; whitespace-only approval evidence rejected.
+- Repository audit and regression tests; transparent residual limitations.
+- راهنمای کنترل و تضمین کیفیت، دفتر شواهد و شاخص، قالب کنترل و CAPA، ابزار آماری، رفع خطاهای قبلی و ممیزی پروژه.
+
 ## 1.3.0
 - Bilingual industrial engineering playbook and official source registry, KPI dictionary and blank OPC/FPC, downtime and KPI registers.
 - Native XLSX capacity/actual/labor-loss reporting with calendar, editable OPC/FPC register and equipment OEE.

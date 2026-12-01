@@ -1,0 +1,15 @@
+id,en,fa,unit,numerator,denominator,direction
+QC_COVER,Check coverage,پوشش کنترل,%,evaluated expected checks,expected checks,higher
+QC_PASS,Evaluated check pass,قبولی کنترل معتبر,%,passed checks,passed plus failed,higher
+QC_CRITICAL,Unresolved critical checks,کنترل بحرانی حل‌نشده,count,failed or unverified critical expected checks,1,lower
+NC_UNIT,Nonconforming units,نرخ واحد نامنطبق,%,nonconforming inspected units,inspected units,lower
+DPMO,Defects per million opportunities,نقص در میلیون فرصت,DPMO,defects times one million,valid opportunities,lower
+FPY,First pass yield,بازده عبور اول,%,first pass good,first pass processed,higher
+RTY,Rolled throughput yield,بازده تجمعی مسیر,%,product of compatible conditional yields,1,higher
+CAPA_OVERDUE,Overdue CAPA,اقدامات اصلاحی معوق,count,open cases due before as-of,1,lower
+CAPA_EFFECTIVE,Verified effective actions,اقدامات اثربخش تأییدشده,%,effective verified actions,actions assessed,higher
+CAL_DUE,Overdue calibration,کالیبراسیون معوق,count,active instruments overdue,1,lower
+SUP_REJECT,Supplier lot rejection,رد بچ تامین‌کننده,%,rejected assessed lots,assessed lots,lower
+COMPLAINT_RATE,Complaint exposure rate,نرخ شکایت,count/exposure,unique complaints,defined eligible exposure,lower
+COQ,Cost of quality,هزینه کیفیت,currency,prevention plus appraisal plus internal and external failure,1,context
+COPQ,Cost of poor quality,هزینه کیفیت نامطلوب,currency,internal and external failure,1,lower

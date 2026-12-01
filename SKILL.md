@@ -1,8 +1,8 @@
 ---
 name: excel-professional-master
-description: Build, audit, repair, and redesign professional Excel workbooks, formulas, tables, charts, bilingual Persian/English management dashboards, Solar Hijri/Gregorian reporting, production planning, capacity, work study, OPC/FPC, OEE, labor/time loss and food-safety KPIs, financial reporting, profit and loss, manufacturing cost, budgets, and audit evidence. Use for XLSX tasks involving design, calculation, quality, regulatory reporting, or reusable templates. ساخت، اصلاح و کنترل اکسل فارسی و انگلیسی، تاریخ شمسی، داشبورد مدیریتی، برنامه‌ریزی تولید، ظرفیت، نفرساعت، پرت، OPC/FPC، OEE و شاخص تولید و ایمنی غذا، سود و زیان، بهای تمام‌شده، بودجه و حسابداری صنعتی.
+description: Build, audit, repair, and redesign professional Excel workbooks, formulas, tables, charts, bilingual Persian/English management dashboards, Solar Hijri/Gregorian reporting, production planning, capacity, work study, OPC/FPC, OEE, labor/time loss, QC, QA, SPC, AQL, CAPA, measurement management and food-safety KPIs, financial reporting, profit and loss, manufacturing cost, budgets, and audit evidence. Use for XLSX tasks involving design, calculation, quality, regulatory reporting, or reusable templates. ساخت، اصلاح و کنترل اکسل فارسی و انگلیسی، تاریخ شمسی، داشبورد مدیریتی، برنامه‌ریزی تولید، ظرفیت، نفرساعت، پرت، OPC/FPC، OEE و شاخص تولید، کنترل و تضمین کیفیت، ایمنی غذا، سود و زیان، بهای تمام‌شده، بودجه و حسابداری صنعتی.
 ---
-# Excel Professional Master v1.3.0
+# Excel Professional Master v1.4.0
 
 ## Mandatory workflow / گردش کار الزامی
 1. Establish purpose, audience, Excel version, language (fa/en/bilingual), calendar, reporting period, data grain, units, refresh method, and regulatory scope. Infer safe defaults; document assumptions. Never invent data or legal limits.
@@ -51,6 +51,13 @@ description: Build, audit, repair, and redesign professional Excel workbooks, fo
 - Read [Production planning and engineering / برنامه‌ریزی و مهندسی صنایع](references/production-planning.md) and [Industrial sources / منابع صنعتی](references/industrial-sources.md). Define product, resource, unit, time boundary and approved standards before comparing. Separate machine elapsed time, actual attendance, direct labor, necessary support, avoidable loss and unknown time. Use approved data, not universal targets. For OPC use editable operation/inspection sequence; FPC adds transport, delay, storage. OPC UA is a separate data interoperability topic.
 - برنامه و واقعی، ظرفیت، نفرساعت، پرت و OPC/FPC با دامنه و استاندارد مصوب؛ زمان ماشین و نفر جدا و استثناها آشکار. از هدف فرضی و جمع ساده درصدها اجتناب کن.
 - `python scripts/build_planning.py plan.xlsx --lang fa --calendar jalali --year 1405 --scope "Product A" --unit kg`: blank scoped capacity/actual report, OPC/FPC register, calendar and per-row equipment OEE. `scripts/operations_math.py` provides independent Decimal calculations. See README limitations. MRP/finite scheduling and live OPC UA are guidance, not implemented solvers or connectors.
+
+## QC / QA routing / کنترل و تضمین کیفیت
+- Read [Quality management / مدیریت کیفیت](references/quality-management.md) and [Quality sources / منابع کیفیت](references/quality-sources.md). Establish an approved expected-check plan; separate product quality, food safety, sampling, specifications, statistical control and management targets. Require reviewed evidence; missing data and critical failures remain visible. Never infer release from pass rate or a spreadsheet.
+- QC/QA: IQC, IPQC, FQC/OQC, lab, MSA, SPC, AQL, NCR, CAPA, supplier, document/change, competence, complaints, audit, food safety and management review. For regulatory evaluation use current approved specifications and existing spec_check; do not substitute the generic sampling helper for microbiology or a full sampling scheme.
+- کنترل ورودی، حین و نهایی، آزمایشگاه، نمونه‌برداری، کالیبراسیون، عدم انطباق، اقدامات اصلاحی، ممیزی، مستندات و بازنگری مدیریت؛ نتیجه معتبر با شاهد و بازبین. کنترل مورد انتظار از برنامه مصوب؛ تأیید خودکار محصول ممنوع.
+- `python scripts/build_quality.py quality.xlsx --lang fa --calendar jalali --year 1405`: native blank check/CAPA report, manual reviewed decisions, explicit as-of date and critical exception flags. Independent calculations: `scripts/quality_math.py`. Read README for scope limits.
+- [Project audit / ممیزی پروژه](references/project-audit.md): run all applicable checks, distinguish structural and independent numeric testing from real Excel evaluation.
 
 ## Optional executable helpers / ابزارهای اختیاری
 - `node scripts/calendar.mjs g2j 2026-12-01` or `j2g 1405/09/10`: modern Persian calendar conversion; see supported interval in localization reference.

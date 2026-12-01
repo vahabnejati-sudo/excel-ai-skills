@@ -24,7 +24,7 @@ def check(obs,specs):
         if start<=event<end: matches.append(s)
     if len(matches)!=1:return out("UNVERIFIED","missing or overlapping approved criterion")
     s=matches[0]
-    if any(not s.get(k) for k in ("spec_id","revision","document_id","evidence_id","approval_owner","approved_on")):
+    if any(not isinstance(s.get(k),str) or not s[k].strip() for k in ("spec_id","revision","document_id","evidence_id","approval_owner","approved_on")):
         return out("UNVERIFIED","missing approval or source",s)
     try:
         if date.fromisoformat(s["approved_on"])>event:return out("UNVERIFIED","approval after event",s)

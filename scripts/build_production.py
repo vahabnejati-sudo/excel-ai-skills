@@ -162,7 +162,7 @@ def build(output,lang="fa",calendar="jalali",year=1405,capacity=500):
             f=f.replace("IF(B9>0,","IF(AND(ISNUMBER(B9),B9>0),")
             report.write(f"A{row}",l(k),header);report.write_formula(f"B{row}",f,pct if row in (15,16) else num,"")
         report.write("A19",l("targetstatus"),header)
-        report.write_formula("B19",f'=IF(AND(ISNUMBER(B5),B5>=0,B5<=1,ISNUMBER(B15)),IF(B15<=B5,{q(l("within"))},{q(l("above"))}),{q(l("unknown"))})',note,l("unknown"))
+        report.write_formula("B19",f'=IF(AND(B7=0,ISNUMBER(B5),B5>=0,B5<=1,ISNUMBER(B15)),IF(B15<=B5,{q(l("within"))},{q(l("above"))}),{q(l("unknown"))})',note,l("unknown"))
         report.set_row(18,44)
         report.conditional_format("B19",{"type":"formula","criteria":f'=B19={q(l("above"))}',"format":failfmt})
         report.conditional_format("B19",{"type":"formula","criteria":f'=B19={q(l("within"))}',"format":passfmt})

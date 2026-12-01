@@ -48,3 +48,13 @@ jobs:
         with:
           name: blank-planning-workbooks
           path: planning-*.xlsx
+      - run: python scripts/audit_project.py
+      - run: |
+          python scripts/build_quality.py quality-fa.xlsx --lang fa --calendar jalali --year 1405
+          python scripts/build_quality.py quality-en.xlsx --lang en --calendar gregorian --year 2026
+          python scripts/build_quality.py quality-bilingual.xlsx --lang bilingual --calendar jalali --year 1405
+          for f in quality-*.xlsx; do python scripts/audit_xlsx.py "$f" || exit 1; done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: blank-quality-workbooks
+          path: quality-*.xlsx

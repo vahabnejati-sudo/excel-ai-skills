@@ -84,7 +84,7 @@ def build(output,lang,calendar,year,scope,unit,capacity=500):
         write(10,"Matched plan and actual","رکورد منطبق",f"COUNTIFS({both})",num,0)
         for r,en,fa,col,st,div in [(11,"Plan good qty","مقدار سالم برنامه",2,16,1),(12,"Actual good qty","مقدار سالم واقعی",6,17,1),(14,"Required hours","نفرساعت لازم",18,16,60),(15,"Available hours","نفرساعت ظرفیت",5,16,60),(19,"Attendance hours","نفرساعت حضور",9,17,60),(20,"Net hours","نفرساعت خالص",20,17,60),(21,"Direct hours","نفرساعت مستقیم",11,17,60),(22,"Necessary support hours","نفرساعت پشتیبانی ضروری",12,17,60),(23,"Avoidable lost hours","نفرساعت پرت قابل اجتناب",13,17,60),(24,"Unclassified hours","نفرساعت نامشخص",14,17,60),(27,"External input kg","ورودی خارجی kg",7,17,1),(28,"Waste kg","ضایعات kg",8,17,1)]:
             write(r,en,fa,f'IF({counts(st)}>0,{sums(col,st)}/{div},"")')
-        write(13,"Plan attainment (matched)","تحقق برنامه (منطبق)",'IF(AND(B10>0,B8=B10,B9=B10,ISNUMBER(B11),B11>0),B12/B11,"")',pct)
+        write(13,"Plan attainment (matched)","تحقق برنامه (منطبق)",'IF(AND(B6=0,B7=0,B10>0,B8=B10,B9=B10,ISNUMBER(B11),B11>0),B12/B11,"")',pct)
         write(16,"Capacity gap hours","شکاف ظرفیت نفرساعت",'IF(COUNT(B14:B15)=2,B15-B14,"")')
         write(17,"Capacity load ratio","نسبت بار ظرفیت",'IF(AND(ISNUMBER(B15),B15>0),B14/B15,"")',pct)
         write(18,"Overload records","تعداد اضافه‌بار",f'COUNTIFS({criteria(16)},{ref(19)},"<0")',num,0)
@@ -93,7 +93,7 @@ def build(output,lang,calendar,year,scope,unit,capacity=500):
         write(29,"Waste rate (external kg)","درصد ضایعات (ورودی خارجی)",'IF(AND(ISNUMBER(B27),B27>0),B28/B27,"")',pct)
         write(30,"Good units/direct person-hour","واحد سالم بر نفرساعت مستقیم",'IF(AND(ISNUMBER(B21),B21>0),B12/B21,"")')
         write(31,"Direct person-min/good unit","نفردقیقه مستقیم بر واحد سالم",'IF(AND(ISNUMBER(B12),B12>0),B21*60/B12,"")')
-        write(32,"Labor efficiency (matched)","راندمان نفر (منطبق)",f'IF(AND(B10>0,B8=B10,B9=B10,ISNUMBER(B21),B21>0),SUMIFS({ref(21)},{both})/(B21*60),"")',pct)
+        write(32,"Labor efficiency (matched)","راندمان نفر (منطبق)",f'IF(AND(B6=0,B7=0,B10>0,B8=B10,B9=B10,ISNUMBER(B21),B21>0),SUMIFS({ref(21)},{both})/(B21*60),"")',pct)
         rep.conditional_format("B6:B7",{"type":"cell","criteria":">","value":0,"format":fail})
         rep.conditional_format("B16",{"type":"formula","criteria":"=AND(ISNUMBER(B16),B16<0)","format":fail})
         rep.write_row("E36",[tr("Month","ماه"),tr("Planned","برنامه"),tr("Actual","واقعی")],hdr)
