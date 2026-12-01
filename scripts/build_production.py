@@ -10,6 +10,7 @@ import subprocess
 from datetime import date
 from pathlib import Path
 import xlsxwriter
+from dashboard_design import dashboard, report_label, polish_chart
 
 ROOT=Path(__file__).resolve().parents[1]
 LABELS={
@@ -70,6 +71,7 @@ def build(output,lang="fa",calendar="jalali",year=1405,capacity=500):
         def fmt(**kw): return w.add_format({"font_name":font,"font_size":11,"font_color":token["text"],**kw})
         title=fmt(bg_color=token["header"],font_color=token["headerText"],font_size=16,bold=True,valign="vcenter")
         header=fmt(bg_color=token["header"],font_color=token["headerText"],bold=True,text_wrap=True,valign="vcenter")
+        metric_label=report_label(w,lang,token)
         note=fmt(text_wrap=True,valign="vcenter",font_color=token["mutedText"])
         inp=fmt(bg_color=token["inputFill"],font_color=token["inputText"],num_format="#,##0.000",valign="vcenter")
         txt=fmt(bg_color=token["inputFill"],font_color=token["inputText"],num_format="@",valign="vcenter")
@@ -136,12 +138,12 @@ def build(output,lang="fa",calendar="jalali",year=1405,capacity=500):
         data.conditional_format(5,0,4+capacity,13,{"type":"formula","criteria":f'=$L6={q(bad)}',"format":failfmt})
         # Use only table columns, so report ranges are not hard-coded to data row numbers.
         def ref(k):return f"tblProduction[{names[cols.index(k)]}]"
-        report.set_column("A:A",46 if lang=="bilingual" else 40);report.set_column("B:B",25 if lang=="bilingual" else 23);report.set_column("C:D",16);report.set_column("E:J",13)
+        report.set_column("A:A",38 if lang=="bilingual" else 32);report.set_column("B:B",20);report.set_column("C:D",12);report.set_column("E:J",12);report.set_zoom(90)
         report.merge_range("A1:J1",l("title"),title);report.set_row(0,34)
-        report.write("A2",l("year"),header);report.write_number("B2",year,integer)
-        report.merge_range("A3:A4",l("period"),header);report.set_row(2,25);report.set_row(3,25)
+        report.write("A2",l("year"),metric_label);report.write_number("B2",year,integer)
+        report.merge_range("A3:A4",l("period"),metric_label);report.set_row(2,25);report.set_row(3,25)
         report.write_number("B3",0,periodfmt);report.data_validation("B3",{"validate":"integer","criteria":"between","minimum":0,"maximum":16})
-        report.write("A5",l("target"),header);report.set_row(4,42 if lang=="bilingual" else 32)
+        report.write("A5",l("target"),metric_label);report.set_row(4,42 if lang=="bilingual" else 32)
         report.write_blank("B5",None,targetfmt);report.data_validation("B5",{"validate":"decimal","criteria":"between","minimum":0,"maximum":1})
         report.write_formula("C3",'=IFERROR(IF(AND(ISNUMBER(B3),B3=INT(B3),B3>=0,B3<=16),IF(B3=0,1,IF(B3<=12,B3,(B3-13)*3+1)),99),99)',integer,1)
         report.write_formula("D3",'=IF(C3=99,0,IF(B3=0,12,IF(B3<=12,B3,(B3-13)*3+3)))',integer,12)
@@ -151,17 +153,17 @@ def build(output,lang="fa",calendar="jalali",year=1405,capacity=500):
         invalid_period="Invalid period selection" if lang=="en" else "دوره انتخابی نامعتبر است" if lang=="fa" else "دوره نامعتبر / Invalid period"
         report.write_formula("E2",f'=IF(C3=99,{q(invalid_period)},"")',failfmt,"")
         filterargs=f'{ref("status")},{q(ok)},{ref("month")},">="&$C$3,{ref("month")},"<="&$D$3'
-        report.write("A7",l("allbad"),header)
+        report.write("A7",l("allbad"),metric_label)
         report.write_formula("B7",f'=COUNTIF({ref("status")},{q(bad)})',integer,0)
         report.conditional_format("B7",{"type":"cell","criteria":">","value":0,"format":failfmt})
-        report.write("A8",l("accepted"),header);report.write_formula("B8",f'=COUNTIFS({filterargs})',integer,0)
+        report.write("A8",l("accepted"),metric_label);report.write_formula("B8",f'=COUNTIFS({filterargs})',integer,0)
         for row,k in [(9,"input"),(10,"good"),(11,"waste"),(12,"labor"),(13,"balance"),(14,"absbalance")]:
-            report.write(f"A{row}",l(k),header);report.write_formula(f"B{row}",f'=IF($B$8=0,"",SUMIFS({ref(k)},{filterargs}))',num,"")
+            report.write(f"A{row}",l(k),metric_label);report.write_formula(f"B{row}",f'=IF($B$8=0,"",SUMIFS({ref(k)},{filterargs}))',num,"")
         for row,k,f in [(15,"rate",'=IF(B9>0,B11/B9,"")'),(16,"yield",'=IF(B9>0,B10/B9,"")'),(17,"productivity",'=IF(AND(ISNUMBER(B12),B12>0),B9/B12,"")'),(18,"minutes",'=IF(B9>0,B12*60/B9,"")')]:
             # Excel compares text blanks differently from empty cells; require numeric positive denominators.
             f=f.replace("IF(B9>0,","IF(AND(ISNUMBER(B9),B9>0),")
-            report.write(f"A{row}",l(k),header);report.write_formula(f"B{row}",f,pct if row in (15,16) else num,"")
-        report.write("A19",l("targetstatus"),header)
+            report.write(f"A{row}",l(k),metric_label);report.write_formula(f"B{row}",f,pct if row in (15,16) else num,"")
+        report.write("A19",l("targetstatus"),metric_label)
         report.write_formula("B19",f'=IF(AND(B7=0,ISNUMBER(B5),B5>=0,B5<=1,ISNUMBER(B15)),IF(B15<=B5,{q(l("within"))},{q(l("above"))}),{q(l("unknown"))})',note,l("unknown"))
         report.set_row(18,44)
         report.conditional_format("B19",{"type":"formula","criteria":f'=B19={q(l("above"))}',"format":failfmt})
@@ -187,7 +189,8 @@ def build(output,lang="fa",calendar="jalali",year=1405,capacity=500):
         line.add_series({"name":l("target"),"categories":"=Report!$A$28:$A$39","values":"=Report!$D$28:$D$39","line":{"color":token["success"],"width":2,"dash_type":"dash"}})
         chart.combine(line);chart.set_title({"name":l("monthly")});chart.set_y_axis({"num_format":"0%","min":0})
         chart.set_legend({"position":"bottom"});chart.show_blanks_as("gap");chart.set_size({"width":550,"height":285})
-        report.insert_chart("E6",chart);report.freeze_panes(5,0);report.print_area("A1:J39")
+        polish_chart(chart,lang,token);report.insert_chart("E6",chart);report.freeze_panes(5,0);report.print_area("A1:J39")
+        dashboard(w,lang,"production",year,calendar,token)
     return Path(output)
 
 if __name__=="__main__":
