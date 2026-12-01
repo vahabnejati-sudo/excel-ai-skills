@@ -1,5 +1,12 @@
 # Changelog / تغییرات
 
+## 1.2.0
+- Bilingual finance and industrial accounting playbook, source links and local-framework verification gate.
+- Native P&L actual/budget and single-boundary manufacturing cost XLSX generators with dual calendars.
+- Independent Decimal P&L, COGM/COGS, capacity allocation, break-even, target pricing, material variances and cash closing calculations.
+- Finance tests and CI artifacts; no automatic statutory or tax compliance claim.
+- راهنمای مالی دوزبانه، قالب سود و زیان واقعی/بودجه و بهای تولید، محاسبات مستقل و آزمون‌ها؛ بدون ادعای انطباق رسمی.
+
 ## 1.1.0
 - Detailed bilingual formula, reporting, food-evidence and acceptance playbooks.
 - Executable blank production workbook builder in Persian, English and bilingual modes, with Jalali/Gregorian calendar and native editable chart/table.

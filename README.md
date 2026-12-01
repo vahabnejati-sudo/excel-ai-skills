@@ -2,7 +2,7 @@
 
 [فارسی](README.fa.md) | English
 
-An open, bilingual agent skill for professional Excel reporting, management dashboards, formula engineering, Persian (Solar Hijri/Jalali) and Gregorian calendar handling, production KPIs, and food-safety audit evidence. Version 1.1.0. It is a reusable instruction package with executable utilities, not an Excel add-in or a regulatory certification product.
+An open, bilingual agent skill for professional Excel reporting, management dashboards, formula engineering, Persian (Solar Hijri/Jalali) and Gregorian calendar handling, production KPIs, food-safety audit evidence, financial reporting and manufacturing cost accounting. Version 1.2.0. It is a reusable instruction package with executable utilities, not an Excel add-in or a regulatory certification product.
 
 ## Install and use
 For Codex, copy this whole folder (not just SKILL.md) to `.agents/skills/excel-professional-master/` within a project or `~/.agents/skills/excel-professional-master/` for user-wide use. On Windows the user directory is `%USERPROFILE%\.agents\skills\excel-professional-master`. Check current client skill-loading rules. For other Agent Skills-compatible clients, use that client's skill directory or import mechanism. See [OpenAI documentation](https://developers.openai.com/plugins/build/skills). No network dependency is required for the instruction files; regulatory verification requires current sources. Node 20+ with full ICU and Python 3.10+ are optional for the helpers. Do not install dependencies automatically on behalf of users.
@@ -37,3 +37,10 @@ python scripts/build_production.py production-en.xlsx --lang en --calendar grego
 python scripts/build_production.py production-dual.xlsx --lang bilingual --calendar jalali --year 1405 --capacity 2000
 ```
 The blank template has a native input table, validation, formula-driven annual/month/quarter selection, weighted KPI summary, editable target chart and date dimension. Enter only input cells; use exact date text from Calendar. Period codes: 0 annual, 1–12 monthly, 13–16 quarterly. Capacity is reserved; rebuild and copy inputs for expansion. Do not overwrite formulas. Target is optional and internal only. No auto-release. Excel opening/recalculation and visual QA remain required. See [acceptance protocol](references/implementation-qa.md).
+
+## Financial workbooks (v1.2.0)
+```sh
+python scripts/build_finance.py pnl.xlsx --kind pnl --lang en --calendar gregorian --year 2026 --currency USD
+python scripts/build_finance.py cost.xlsx --kind cost --lang fa --calendar jalali --year 1405 --currency IRR
+```
+Choose the actual currency and scale explicitly (e.g. million IRR). Both templates are blank and support fa/en/bilingual independently of calendar choice. P&L uses exactly 12 actual and 12 budget monthly input rows; fill all ten amounts, including explicit zero. Do not sort, move or change the month/scenario keys; protection prevents accidental changes, not unauthorized access. Selected periods require complete months; the native chart displays the full annual monthly series. Cost is a single product/job or reconciled process boundary, with approved cost allocations supplied by the user. Optional COGS, target gross-margin pricing, contribution, break-even and material variance are calculated independently. No automatic link from COGM into P&L. Review [financial guidance](references/finance-costing.md) for cash flow, balance sheet, inventory, budget and standard costing. These are management templates, not a general ledger or statutory report. Actual Excel recalculation and visual QA remain required.

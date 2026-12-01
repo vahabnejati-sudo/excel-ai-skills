@@ -1,8 +1,8 @@
 ---
 name: excel-professional-master
-description: Build, audit, repair, and redesign professional Excel workbooks, formulas, tables, charts, bilingual Persian/English management dashboards, Solar Hijri/Gregorian reporting, production and food-safety KPIs, and audit evidence. Use for XLSX tasks involving design, calculation, quality, regulatory reporting, or reusable templates. ساخت، اصلاح و کنترل اکسل فارسی و انگلیسی، تاریخ شمسی، داشبورد مدیریتی، شاخص تولید و ایمنی غذا.
+description: Build, audit, repair, and redesign professional Excel workbooks, formulas, tables, charts, bilingual Persian/English management dashboards, Solar Hijri/Gregorian reporting, production and food-safety KPIs, financial reporting, profit and loss, manufacturing cost, budgets, and audit evidence. Use for XLSX tasks involving design, calculation, quality, regulatory reporting, or reusable templates. ساخت، اصلاح و کنترل اکسل فارسی و انگلیسی، تاریخ شمسی، داشبورد مدیریتی، شاخص تولید و ایمنی غذا، سود و زیان، بهای تمام‌شده، بودجه و حسابداری صنعتی.
 ---
-# Excel Professional Master v1.1.0
+# Excel Professional Master v1.2.0
 
 ## Mandatory workflow / گردش کار الزامی
 1. Establish purpose, audience, Excel version, language (fa/en/bilingual), calendar, reporting period, data grain, units, refresh method, and regulatory scope. Infer safe defaults; document assumptions. Never invent data or legal limits.
@@ -43,6 +43,10 @@ description: Build, audit, repair, and redesign professional Excel workbooks, fo
 - [Food evidence playbooks / شواهد صنایع غذایی](references/food-evidence-playbooks.md)
 - [Implementation QA / پذیرش](references/implementation-qa.md)
 
+## Finance routing / مسیر مالی
+- Read [Finance and costing / مالی و حسابداری صنعتی](references/finance-costing.md) before financial tasks. Specify reporting currency and scale, fiscal year, recognition basis, actual/budget scope, approved cost flows and accounting framework. Reconcile to source ledgers; never equate production cost with COGS or apply assumed taxes. Use the finance generator for its documented management-report scope; use a custom validated workbook for statutory, multi-entity, cash flow, inventory or process-equivalent-unit tasks.
+- سود و زیان، بهای تمام‌شده و بودجه: واحد پول و مقیاس، سال مالی، مبنای شناسایی و جریان هزینه را مشخص و با دفاتر تطبیق بده. قالب آماده برای گزارش مدیریتی است؛ گزارش رسمی و مدل‌های خاص نیاز به طراحی و کنترل مستقل دارند.
+
 ## Optional executable helpers / ابزارهای اختیاری
 - `node scripts/calendar.mjs g2j 2026-12-01` or `j2g 1405/09/10`: modern Persian calendar conversion; see supported interval in localization reference.
 - `node scripts/date_dimension.mjs 2024-01-01 2030-12-31 > calendar.csv`: generate bilingual date dimensions for Excel lookup. / ساخت جدول تقویم دوزبانه.
@@ -52,5 +56,8 @@ description: Build, audit, repair, and redesign professional Excel workbooks, fo
 - `python scripts/build_production.py production.xlsx --lang fa --calendar jalali --year 1405`: generate blank native XLSX with preallocated inputs, formula report and chart. Requires XlsxWriter (requirements.txt), Node and Python. See implementation QA for capacity and validation; no sample data by default.
 - `scripts/kpi_math.py`: independent Decimal calculation library. `scripts/spec_check.py`: conservative numeric criterion check, not release authorization.
 - Only install dependencies with user authorization; run test commands after changes. Never claim real Excel recalc from structural tests alone.
+
+- `python scripts/build_finance.py pnl.xlsx --kind pnl --lang fa --calendar jalali --year 1405 --currency IRR` or `--kind cost`: blank management P&L/budget or single-job manufacturing costing and pricing workbook. `scripts/finance_math.py` is an independent Decimal calculation library.
+- Do not claim statutory conformity, tax validity or Excel recalculation from unit tests.
 
 When required tools, data, standards or target Excel are unavailable, report the exact limitation rather than claiming full compliance.

@@ -25,3 +25,17 @@ jobs:
         with:
           name: blank-production-workbooks
           path: production-*.xlsx
+      - run: |
+          python scripts/build_finance.py pnl-fa.xlsx --kind pnl --lang fa --calendar jalali --year 1405 --currency IRR
+          python scripts/build_finance.py pnl-en.xlsx --kind pnl --lang en --calendar gregorian --year 2026 --currency USD
+          python scripts/build_finance.py pnl-bilingual.xlsx --kind pnl --lang bilingual --calendar jalali --year 1405 --currency IRR
+          python scripts/build_finance.py cost-fa.xlsx --kind cost --lang fa --calendar jalali --year 1405 --currency IRR
+          python scripts/build_finance.py cost-en.xlsx --kind cost --lang en --calendar gregorian --year 2026 --currency USD
+          python scripts/build_finance.py cost-bilingual.xlsx --kind cost --lang bilingual --calendar jalali --year 1405 --currency IRR
+          for f in pnl-*.xlsx cost-*.xlsx; do python scripts/audit_xlsx.py "$f" || exit 1; done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: blank-finance-workbooks
+          path: |
+            pnl-*.xlsx
+            cost-*.xlsx
