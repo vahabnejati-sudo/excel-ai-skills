@@ -5,6 +5,7 @@ import argparse,json
 from datetime import date
 from pathlib import Path
 import xlsxwriter
+from dashboard_design import dashboard, report_label, polish_chart
 from enterprise_math import catalog
 from build_production import calendar_rows
 ROOT=Path(__file__).resolve().parents[1]
@@ -35,6 +36,7 @@ def build(output,lang,calendar,year,scope,currency):
         def fmt(**kw):return w.add_format({"font_name":"Calibri" if lang=="en" else "Tahoma","font_size":11,"font_color":tok["text"],**kw})
         title=fmt(bg_color=tok["header"],font_color=tok["headerText"],font_size=16,bold=True,valign="vcenter")
         hdr=fmt(bg_color=tok["header"],font_color=tok["headerText"],bold=True,text_wrap=True,valign="vcenter")
+        metric_label=report_label(w,lang,tok)
         note=fmt(text_wrap=True,valign="vcenter")
         inputnum=fmt(locked=False,bg_color=tok["inputFill"],font_color=tok["inputText"],num_format="#,##0.000;[Red](#,##0.000);0.000")
         inputpct=fmt(locked=False,bg_color=tok["inputFill"],font_color=tok["inputText"],num_format="0.00%")
@@ -115,16 +117,16 @@ def build(output,lang,calendar,year,scope,currency):
         inp.data_validation(5,6,4+total,6,{"validate":"list","source":["Y"]})
         inp.protect("",{"autofilter":True})
         heading(sc,"A1:H1","A2:H3",tr("Enterprise monthly scorecard","کارنامه ماهانه سازمان"),identity+" | "+tr("Filter department; no aggregate compliance score. Review missing data and critical exceptions separately.","واحد را فیلتر کنید؛ امتیاز کلی انطباق ندارد. داده مفقود و موارد بحرانی جدا بررسی شوند."))
-        sc.write("A4",tr("Month 1–12","ماه ۱ تا ۱۲"),hdr);sc.write_number("B4",1,inputnum);sc.data_validation("B4",{"validate":"integer","criteria":"between","minimum":1,"maximum":12})
+        sc.write("A4",tr("Month 1–12","ماه ۱ تا ۱۲"),hdr);sc.write_number("B4",1,fmt(locked=False,bg_color=tok["inputFill"],font_color=tok["inputText"],num_format="0"));sc.data_validation("B4",{"validate":"integer","criteria":"between","minimum":1,"maximum":12})
         sc.write_formula("C4",'=IFERROR(IF(AND(ISNUMBER(B4),B4=INT(B4),B4>=1,B4<=12),B4,0),0)',integer,1)
         sc.write_formula("D4",f'=IF(C4=0,{q(tr("Invalid month","ماه نامعتبر"))},"")',red,"")
         sl=[tr(*x) for x in [("Department","واحد"),("Metric ID","شناسه"),("Metric","شاخص"),("Unit","واحد سنجش"),("Actual","عملکرد"),("Target","هدف"),("Limit","حد مقایسه"),("Status","وضعیت")]]
         table(sc,4+len(defs),7,sl,"tblEnterpriseScorecard")
-        sc.set_column("A:B",23);sc.set_column("C:C",40);sc.set_column("D:G",20);sc.set_column("H:H",44)
+        sc.set_column("A:A",18);sc.set_column("B:B",20);sc.set_column("C:C",34);sc.set_column("D:D",12);sc.set_column("E:G",15);sc.set_column("H:H",29);sc.set_zoom(90)
         for i,k in enumerate(defs):
             r=5+i;lo=6+i*12;hi=lo+11
             sc.write_row(r,0,[tr(k["department_en"],k["department_fa"]),k["id"],tr(k["title_en"],k["title_fa"]),k["unit"].replace("currency",currency)],note)
-            sc.set_row(r,33 if lang=="bilingual" else 26)
+            sc.set_row(r,31 if lang=="bilingual" else 22)
             def ix(c):return "INDEX(Inputs!$"+c+"$"+str(lo)+":$"+c+"$"+str(hi)+",$C$4)"
             for j,c in [(4,"K"),(5,"N"),(6,"O")]:
                 v=ix(c);sc.write_formula(r,j,f'=IF($C$4=0,"",IF(ISNUMBER({v}),{v},""))',pct if k["unit"]=="%" else num,"")
@@ -152,11 +154,12 @@ def build(output,lang,calendar,year,scope,currency):
         line=w.add_chart({"type":"line"})
         for c,lab,color,dash in [("C",tr("Target","هدف"),tok["success"],"solid"),("D",tr("Limit","حد"),tok["danger"],"dash")]:
             line.add_series({"name":lab,"categories":"=Trend!$A$8:$A$19","values":"=Trend!$"+c+"$8:$"+c+"$19","line":{"color":color,"width":2,"dash_type":dash}})
-        chart.combine(line);chart.set_title({"name":tr("Monthly KPI (fractions for percent)","شاخص ماهانه (درصد به صورت کسر)")});chart.set_legend({"position":"bottom"});chart.show_blanks_as("gap");chart.set_size({"width":580,"height":330});trend.insert_chart("E7",chart);trend.freeze_panes(7,0);trend.print_area("A1:J24");trend.protect()
+        chart.combine(line);chart.set_title({"name":tr("Monthly KPI (fractions for percent)","شاخص ماهانه (درصد به صورت کسر)")});chart.set_legend({"position":"bottom"});chart.show_blanks_as("gap");chart.set_size({"width":580,"height":330});polish_chart(chart,lang,tok);trend.insert_chart("E7",chart);trend.freeze_panes(7,0);trend.print_area("A1:J24");trend.protect()
         cal.write_row(0,0,[tr("Gregorian","میلادی"),tr("Jalali","شمسی"),tr("Reporting month","ماه گزارش")],hdr);cal.set_column("A:C",24);cal.freeze_panes(1,0)
         for j,d in enumerate(dates,1):
             gd=date.fromisoformat(d["GregorianDate"]);cal.write_datetime(j,0,gd,df);cal.write_string(j,1,d["JalaliDate"]);cal.write_number(j,2,int(d["JalaliMonth"]) if calendar=="jalali" else gd.month)
         cal.protect()
+        dashboard(w,lang,"enterprise",year,calendar,tok,scope=scope,currency=currency,statuses=STATUSES)
     return output
 if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__);p.add_argument("output",type=Path);p.add_argument("--lang",choices=("fa","en","bilingual"),default="fa");p.add_argument("--calendar",choices=("jalali","gregorian"),default="jalali");p.add_argument("--year",type=int,required=True);p.add_argument("--scope",required=True);p.add_argument("--currency",required=True)
