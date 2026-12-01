@@ -15,6 +15,7 @@ import xlsxwriter
 from workbook_locale import translate_formula
 from workbook_locale import LocalizedWorkbook, calendar_name, currency_name, unit_name, scope_name, persian_terms
 from dashboard_design import dashboard, report_label, polish_chart
+from theme_engine import resolve as resolve_theme
 
 ROOT=Path(__file__).resolve().parents[1]
 LABELS={
@@ -60,7 +61,7 @@ def calendar_rows(year,calendar):
     raw=subprocess.check_output(["node",str(ROOT/"scripts/date_dimension.mjs"),start,end],encoding="utf-8-sig",text=True)
     return list(csv.DictReader(io.StringIO(raw)))
 
-def build(output,lang="fa",calendar="jalali",year=1405,capacity=2):
+def build(output,lang="fa",calendar="jalali",year=1405,capacity=2,*,design_request=None):
     if lang not in ("fa","en","bilingual") or calendar not in ("jalali","gregorian"):
         raise ValueError("Unsupported locale/calendar")
     if not 1<=capacity<=10000: raise ValueError("capacity must be 1..10000")
@@ -70,6 +71,10 @@ def build(output,lang="fa",calendar="jalali",year=1405,capacity=2):
     if not 365<=len(rows)<=366: raise ValueError("calendar range incomplete")
     l=lambda k:label(k,lang)
     token=json.loads((ROOT/"assets/design-tokens.json").read_text(encoding="utf-8"))["color"]
+    if design_request is not None:
+        request={"archetype":"production","locale":lang,**design_request}
+        if request["locale"]!=lang:raise ValueError("Design locale must match workbook language")
+        token=resolve_theme(request)["color"]
     with LocalizedWorkbook(str(output),{"strings_to_formulas":False,"strings_to_urls":False},lang=lang,family="production") as w:
         w.set_calc_mode("auto")
         report=w.add_worksheet("Report"); data=w.add_worksheet("Data"); cal=w.add_worksheet("Calendar")
@@ -214,7 +219,7 @@ def build(output,lang="fa",calendar="jalali",year=1405,capacity=2):
         chart=w.add_chart({"type":"column"})
         chart.add_series({"name":l("rate"),"categories":"=Report!$A$28:$A$39","values":"=Report!$C$28:$C$39","fill":{"color":token["actual"]},"border":{"none":True}})
         line=w.add_chart({"type":"line"})
-        line.add_series({"name":l("target"),"categories":"=Report!$A$28:$A$39","values":"=Report!$D$28:$D$39","line":{"color":token["success"],"width":2,"dash_type":"dash"}})
+        line.add_series({"name":l("target"),"categories":"=Report!$A$28:$A$39","values":"=Report!$D$28:$D$39","line":{"color":token.get("target",token["success"]),"width":2,"dash_type":"dash"}})
         chart.combine(line);chart.set_title({"name":l("monthly")});chart.set_y_axis({"num_format":"0%","min":0})
         chart.set_legend({"position":"bottom"});chart.show_blanks_as("gap");chart.set_size({"width":550,"height":285})
         polish_chart(chart,lang,token);report.insert_chart("E6",chart);report.freeze_panes(5,0);report.print_area("A1:J39")
@@ -226,7 +231,8 @@ if __name__=="__main__":
     p.add_argument("--lang",choices=("fa","en","bilingual"),default="fa")
     p.add_argument("--calendar",choices=("jalali","gregorian"),default="jalali")
     p.add_argument("--year",type=int,default=None);p.add_argument("--capacity",type=int,default=2,help="Initial blank table rows, not a maximum")
+    p.add_argument("--design-request",type=Path,help="Optional P01-A design context JSON")
     a=p.parse_args()
     if a.output.suffix.lower()!=".xlsx" or a.output.exists():p.error("Choose a new .xlsx output path")
-    build(a.output,a.lang,a.calendar,a.year if a.year is not None else (1405 if a.calendar=="jalali" else 2026),a.capacity)
+    build(a.output,a.lang,a.calendar,a.year if a.year is not None else (1405 if a.calendar=="jalali" else 2026),a.capacity,design_request=json.loads(a.design_request.read_text(encoding="utf-8")) if a.design_request else None)
     print(a.output)
