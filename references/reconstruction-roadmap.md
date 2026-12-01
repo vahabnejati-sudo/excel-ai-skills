@@ -50,3 +50,9 @@ For every phase record commit, changed files, test commands/results, actual Exce
 - Added `assets/design-request-example.json`, `tests/test_theme_engine.py` (11 test methods), optional production pilot connection and usage documentation in [visual identity](visual-identity.md). Default generator behavior preserved when design request absent.
 - Code/test commits: `03ac77ba07a224cd915168a001b0f7a20a2fb620`, `6cad419cccf48f7f39074e628e319c71bb27590e`, `47b5736673ef34dadf7a78c687c422614098fcff`, `1e3de1ff2de331315e8b5ade7a0efd98e514fc56`.
 - Status: IN PROGRESS; CI results must be checked on final head. Logo embedding, full native formatting, actual category chart application and real Excel visual acceptance are NOT RUN / remaining P01 tasks. No version or release change.
+
+### P01-B evidence — 2026-12-01
+- P01-A baseline head `3c0d2044915ec0749aa9a06dde849442f42e6ec8` passed [Skill checks](https://github.com/vahabnejati-sudo/excel-ai-skills/actions/runs/46705141862) and [website checks](https://github.com/vahabnejati-sudo/excel-ai-skills/actions/runs/46705141608). Real Excel acceptance remains NOT RUN.
+- Added `scripts/format_engine.py`, per-workbook native format cache, font preference/fallback, role-specific number formats, Unicode-aware approximate column sizing, wrapped height and overflow flags. Opt-in production pilot applies these styles without changing calculation logic. See [native formatting](native-formatting.md).
+- Commits: `7395ea8ffb6f07a3bb68305daf5b92d1eafe839f`, `5223546672965ed843902f9f3ab949d8e700e155`, `6657dd3edbc049552463b156f1cd2b92b71077ce`. Eight test methods added; final CI result pending verification.
+- P01-B status: IN PROGRESS pending CI and visual checks. P01-C/P01-D remain open. No version or release changes.
