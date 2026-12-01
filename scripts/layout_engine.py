@@ -49,7 +49,7 @@ def approved_logo(theme, *, max_width=160, max_height=38):
         img=Image(stream)
         w,h=img.width,img.height
         dx,dy=img.x_dpi,img.y_dpi
-        if img.image_type not in ("png","jpeg") or min(w,h,dx,dy)<=0 or max(w,h)>8192 or not all(math.isfinite(v) for v in (w,h,dx,dy)):
+        if img.image_type.lower() not in ("png","jpeg","jpg") or min(w,h,dx,dy)<=0 or max(w,h)>8192 or not all(math.isfinite(v) for v in (w,h,dx,dy)):
             raise ValueError("Unsupported logo dimensions or image type")
         # XlsxWriter uses 96/dpi when inserting. Fit the physical rendered size,
         # and compensate asymmetric DPI to preserve the pixel aspect ratio.
