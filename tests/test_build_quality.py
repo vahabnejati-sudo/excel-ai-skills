@@ -20,6 +20,6 @@ class QualityWorkbook(unittest.TestCase):
                         root=ET.fromstring(z.read(f"xl/worksheets/sheet{sh}.xml"))
                         return next(c.find("m:f",NS).text for c in root.findall(".//m:c",NS) if c.get("r")==cell)
                     self.assertIn("B7+B8+B9+B13",formula(1,"B21"))
-                    self.assertIn("UNVERIFIED",formula(2,"K6"))
-                    self.assertIn("Report!$B$4",formula(3,"L6"))
+                    self.assertIn("تأییدنشده" if lang=="fa" else "UNVERIFIED",formula(2,"K6"))
+                    self.assertIn("'گزارش'!$B$4" if lang=="fa" else "Report!$B$4",formula(3,"L6"))
                 with self.assertRaises(ValueError):build(p,lang,cal,year,3)
