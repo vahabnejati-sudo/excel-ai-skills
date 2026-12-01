@@ -1,6 +1,46 @@
-# Excel Professional Master Skill
+# Excel AI Skills
 
-[فارسی](README.fa.md) | English
+![Excel AI Skills — Enterprise Edition](assets/branding/social-preview.svg)
+
+[![Release](https://img.shields.io/github/v/release/vahabnejati-sudo/excel-ai-skills?display_name=tag&color=207D66)](https://github.com/vahabnejati-sudo/excel-ai-skills/releases/latest)
+[![Skill checks](https://github.com/vahabnejati-sudo/excel-ai-skills/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/vahabnejati-sudo/excel-ai-skills/actions/workflows/test.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-207D66.svg)](LICENSE)
+[![KPI definitions](https://img.shields.io/badge/KPIs-158-17365D)](assets/enterprise-kpis.csv)
+[![Languages](https://img.shields.io/badge/Languages-FA%20%7C%20EN-17365D)](README.fa.md)
+
+**AI agent skill for Excel automation, KPI dashboards, business analytics and reporting.** From raw operational data to editable Excel workbooks, with explicit formulas, validation and evidence controls.
+
+[فارسی](README.fa.md) · [Install](INSTALL.md) · [Download v2.0.0](https://github.com/vahabnejati-sudo/excel-ai-skills/releases/tag/v2.0.0) · [KPI dictionary](assets/enterprise-kpis.csv) · [Report an issue](https://github.com/vahabnejati-sudo/excel-ai-skills/issues/new/choose)
+
+### Why use Excel AI Skills?
+
+- **158 KPI definitions across 20 departments**: production, planning, QC/QA, warehouse, finance, sales, R&D, HR, maintenance, HSE and more.
+- **Native editable XLSX:** formula-driven reports, input tables, charts, Persian RTL and Jalali/Gregorian calendars.
+- **Transparent calculations:** weighted ratios, evidence gates, independent targets and limits, separate missing and zero values.
+- **Specialist templates:** enterprise scorecard, production, planning and OEE, quality/CAPA, P&L and manufacturing cost.
+
+![Illustrative scorecard and separate actual, target, limit trend](assets/branding/dashboard-preview.svg)
+
+*Illustrative design, synthetic data — not an Excel screenshot. Release assets contain native blank workbooks.*
+
+## Get started
+
+| Need | Download or guide |
+|---|---|
+| Install the agent skill | [Step-by-step installation](INSTALL.md) |
+| Ready-to-use templates | [Release v2.0.0](https://github.com/vahabnejati-sudo/excel-ai-skills/releases/tag/v2.0.0) |
+| KPI catalogue | [158 definitions](assets/enterprise-kpis.csv) |
+| Regulatory and engineering sources | [Source review](references/enterprise-sources.md) |
+| Contribute | [Contribution guide](CONTRIBUTING.md) |
+| Report a vulnerability | [Security policy](SECURITY.md) |
+
+Try asking your agent: **"Use the excel-professional-master skill to build a Persian production dashboard with waste, effective labor hours and separate approved target/limit lines."**
+
+The repository is named `excel-ai-skills`; the stable internal skill ID remains `excel-professional-master` for compatibility. This is not an Excel add-in, live ERP integration, or an automated certification/release system. Official product limits require approval; Excel recalculation and visual review are still required.
+
+---
+
+## Technical guide
 
 An open, bilingual agent skill for professional Excel reporting, management dashboards, formula engineering, Persian (Solar Hijri/Jalali) and Gregorian calendar handling, production KPIs, food-safety audit evidence, financial reporting and manufacturing cost accounting. Version 2.0.0. It is a reusable instruction package with executable utilities, not an Excel add-in or a regulatory certification product.
 

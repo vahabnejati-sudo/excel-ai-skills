@@ -67,3 +67,49 @@ jobs:
         with:
           name: blank-enterprise-workbooks
           path: enterprise-*.xlsx
+
+  publish-v2:
+    name: Publish v2.0.0
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.head_commit.message == 'Prepare and publish Excel AI Skills v2.0.0'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: publish-v2-0-0
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          path: release-input
+      - name: Render and package checked files
+        run: |
+          python -m pip install 'CairoSVG>=2.7,<3'
+          python -m cairosvg assets/branding/social-preview.svg -o social-preview.png
+          python scripts/package_release.py release-input release-assets social-preview.png "$GITHUB_SHA"
+          (cd release-assets && sha256sum --check SHA256SUMS.txt)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-v2-0-0-downloads
+          path: release-assets/*
+      - name: Publish requested release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if gh release view v2.0.0 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release already exists; refusing to overwrite" >&2
+            exit 1
+          fi
+          existing="$(git ls-remote --tags origin refs/tags/v2.0.0)"
+          if [ -n "$existing" ]; then
+            echo "Tag already exists; refusing to overwrite" >&2
+            exit 1
+          fi
+          gh release create v2.0.0 release-assets/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Excel AI Skills v2.0.0 — Enterprise Edition" --notes-file references/release-v2.0.0.md --latest

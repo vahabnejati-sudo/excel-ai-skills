@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Security policy / گزارش امنیتی
+    url: https://github.com/vahabnejati-sudo/excel-ai-skills/blob/main/SECURITY.md
+    about: Do not disclose sensitive vulnerability details in public issues.

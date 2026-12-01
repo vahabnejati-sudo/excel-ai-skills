@@ -1,6 +1,44 @@
-# اسکیل جامع و حرفه‌ای اکسل
+# Excel AI Skills | اسکیل هوشمند اکسل
 
-[English](README.md) | فارسی
+![معرفی نسخه سازمانی](assets/branding/social-preview.svg)
+
+[![Release](https://img.shields.io/github/v/release/vahabnejati-sudo/excel-ai-skills?display_name=tag&color=207D66)](https://github.com/vahabnejati-sudo/excel-ai-skills/releases/latest)
+[![Skill checks](https://github.com/vahabnejati-sudo/excel-ai-skills/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/vahabnejati-sudo/excel-ai-skills/actions/workflows/test.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-207D66.svg)](LICENSE)
+[![KPI definitions](https://img.shields.io/badge/KPIs-158-17365D)](assets/enterprise-kpis.csv)
+[![Languages](https://img.shields.io/badge/Languages-FA%20%7C%20EN-17365D)](README.fa.md)
+
+[English](README.md) · [راهنمای نصب فارسی](INSTALL.fa.md) · [دانلود نسخه ۲٫۰٫۰](https://github.com/vahabnejati-sudo/excel-ai-skills/releases/tag/v2.0.0) · [فرهنگ شاخص‌ها](assets/enterprise-kpis.csv)
+
+**اسکیل هوش مصنوعی برای ساخت فایل اکسل حرفه‌ای، داشبورد مدیریتی و تحلیل شاخص‌های سازمانی؛ با زبان فارسی، انگلیسی و تقویم شمسی و میلادی.**
+
+- ۱۵۸ شاخص در ۲۰ حوزه سازمانی: تولید، برنامه‌ریزی، کیفیت، انبار، مالی، فروش، تحقیق و توسعه و سایر واحدها.
+- قالب واقعی XLSX با فرمول، نمودار بومی، جدول و اعتبارسنجی، راست‌چین و گزارش فارسی.
+- محاسبه نسبت‌های وزنی، تفکیک داده مفقود و صفر، هدف و حد مستقل، کنترل شاهد و منبع.
+- قالب‌های تخصصی تولید، ظرفیت و OEE، کنترل کیفیت و CAPA، سود و زیان، بهای تمام‌شده و داشبورد یکپارچه.
+
+![نمای مفهومی داشبورد شاخص‌ها](assets/branding/dashboard-preview.svg)
+
+*تصویر مفهومی با داده آموزشی است، نه اسکرین‌شات اکسل؛ فایل‌های واقعی خالی در Release ارائه می‌شوند.*
+
+## شروع سریع
+
+| نیاز | مسیر |
+|---|---|
+| نصب اسکیل | [راهنمای نصب فارسی](INSTALL.fa.md) |
+| دریافت قالب‌های اکسل | [انتشار رسمی](https://github.com/vahabnejati-sudo/excel-ai-skills/releases/tag/v2.0.0) |
+| تعریف شاخص | [فرهنگ ۱۵۸ شاخص](assets/enterprise-kpis.csv) |
+| استانداردها و منابع | [منابع و اسکیل‌ها](references/enterprise-sources.md) |
+| مشارکت و رفع باگ | [راهنمای مشارکت](CONTRIBUTING.md) |
+| گزارش آسیب‌پذیری | [سیاست امنیتی](SECURITY.md) |
+
+درخواست نمونه: «با اسکیل excel-professional-master داشبورد فارسی ضایعات و نفرساعت تولید بساز، هدف و حد مصوب جدا و داده خام حفظ شود.»
+
+نام مخزن تغییر کرده، اما شناسه داخلی اسکیل `excel-professional-master` برای سازگاری حفظ شده است. پروژه جایگزین ERP، افزونه اکسل یا گواهی انطباق نیست؛ حدود قانونی و محاسبه در Excel واقعی نیاز به کنترل مستقل دارند.
+
+---
+
+## راهنمای فنی
 
 نسخه ۲٫۰٫۰؛ اسکیل دوزبانه برای ساخت و بررسی اکسل، فرمول‌نویسی، جداول و نمودارهای مدیریتی، تاریخ شمسی و میلادی، شاخص‌های تولید، شواهد ممیزی صنایع غذایی، سود و زیان و حسابداری صنعتی. این پروژه افزونه نصب‌شونده داخل Excel یا گواهی انطباق نیست؛ مجموعه دستورالعمل و ابزار کمکی برای دستیارهای هوش مصنوعی است.
 
