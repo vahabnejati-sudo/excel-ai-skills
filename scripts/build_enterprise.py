@@ -74,7 +74,7 @@ def build(output,lang,calendar,year,scope,currency):
             cat.write_row(j,0,vals,note);cat.set_row(j,42 if lang=="bilingual" else 32)
         if lang=="fa":
             # Preserve the source identifiers for interchange without exposing Latin codes in the UI.
-            cat.write("P5","Canonical KPI ID",hdr);cat.set_column("P:P",22,None,{"hidden":True})
+            cat.write("P5","شناسه فنی اصلی",hdr);cat.set_column("P:P",22,None,{"hidden":True})
             for j,k in enumerate(defs,5):cat.write_string(j,15,k["id"])
         cat.protect("",{"autofilter":True})
         w.define_name("MetricIDs",f"=Catalog!$A$6:$A$"+str(len(defs)+5))
