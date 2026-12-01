@@ -2,7 +2,7 @@
 name: excel-professional-master
 description: Build, audit, repair, and redesign professional Excel workbooks, formulas, tables, charts, bilingual Persian/English management dashboards, Solar Hijri/Gregorian reporting, production and food-safety KPIs, and audit evidence. Use for XLSX tasks involving design, calculation, quality, regulatory reporting, or reusable templates. ساخت، اصلاح و کنترل اکسل فارسی و انگلیسی، تاریخ شمسی، داشبورد مدیریتی، شاخص تولید و ایمنی غذا.
 ---
-# Excel Professional Master v1.0.0
+# Excel Professional Master v1.1.0
 
 ## Mandatory workflow / گردش کار الزامی
 1. Establish purpose, audience, Excel version, language (fa/en/bilingual), calendar, reporting period, data grain, units, refresh method, and regulatory scope. Infer safe defaults; document assumptions. Never invent data or legal limits.
@@ -32,10 +32,25 @@ description: Build, audit, repair, and redesign professional Excel workbooks, fo
 - [Legal/standard source registry / منابع](references/sources.md)
 - [QA and acceptance tests / کنترل کیفیت](references/qa.md)
 
+## Task routing / مسیر اجرا
+- New report: read reporting playbooks, formula engineering and design; pick the smallest useful workbook. For a production boundary report, use the tested starter generator when its scope fits. Do not force the example schema onto unrelated reports.
+- Existing file: inventory features and back up; preserve original structure and values; review only authorized changes.
+- Food/audit: read food evidence and sources before selecting criteria; evaluate approved requirements separately from performance targets.
+- Delivery: apply implementation QA gates, report limitations and provide exact refresh instructions.
+- گزارش جدید: ابتدا نوع گزارش، فرمول و طراحی؛ قالب تولید فقط برای دامنه مناسب. فایل موجود: حفظ ساختار و نسخه پشتیبان. گزارش ایمنی: شواهد و حدود مصوب. تحویل: کنترل پذیرش و راهنمای به‌روزرسانی.
+- [Formula engineering / مهندسی فرمول](references/formula-engineering.md)
+- [Reporting playbooks / الگوهای گزارش](references/reporting-playbooks.md)
+- [Food evidence playbooks / شواهد صنایع غذایی](references/food-evidence-playbooks.md)
+- [Implementation QA / پذیرش](references/implementation-qa.md)
+
 ## Optional executable helpers / ابزارهای اختیاری
 - `node scripts/calendar.mjs g2j 2026-12-01` or `j2g 1405/09/10`: modern Persian calendar conversion; see supported interval in localization reference.
 - `node scripts/date_dimension.mjs 2024-01-01 2030-12-31 > calendar.csv`: generate bilingual date dimensions for Excel lookup. / ساخت جدول تقویم دوزبانه.
 - `python scripts/audit_xlsx.py workbook.xlsx`: read-only ZIP/XML structural scan; nonzero exit on findings classified as errors. Not formula calculation, regulatory validation or a guarantee of Excel compatibility.
 - `node --test tests/calendar.test.mjs` and `python -m unittest discover -s tests`: run package tests.
+
+- `python scripts/build_production.py production.xlsx --lang fa --calendar jalali --year 1405`: generate blank native XLSX with preallocated inputs, formula report and chart. Requires XlsxWriter (requirements.txt), Node and Python. See implementation QA for capacity and validation; no sample data by default.
+- `scripts/kpi_math.py`: independent Decimal calculation library. `scripts/spec_check.py`: conservative numeric criterion check, not release authorization.
+- Only install dependencies with user authorization; run test commands after changes. Never claim real Excel recalc from structural tests alone.
 
 When required tools, data, standards or target Excel are unavailable, report the exact limitation rather than claiming full compliance.
