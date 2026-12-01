@@ -7,9 +7,9 @@ Each metric must have a stable ID, label in both languages, grain, numerator, de
 | Problem / مسئله | Excel pattern / الگو | Verification / کنترل |
 |---|---|---|
 | Filtered total / جمع شرطی | =SUMIFS(tbl[kg],tbl[month],Month,tbl[valid],1) | independent grouped sum / جمع مستقل |
-| Ratio / نرخ | =IF(B2>0,A2/B2,"") | zero and missing denominators separately / مخرج صفر و خالی |
+| Ratio / نرخ | =IF(AND(ISNUMBER(A2),ISNUMBER(B2),B2>0),A2/B2,"") | zero and missing denominators separately / مخرج صفر و خالی |
 | Lookup / جستجو | =IFNA(INDEX(tbl[Value],MATCH(A2,tbl[ID],0)),"") | unique exact keys; unmatched separately / کلید یکتا |
-| Duplicate / تکرار | =IF(A2="","",COUNTIF(tbl[ID],A2)>1) | all duplicate rows flagged / همه موارد |
+| Duplicate / تکرار | =IF(A2="","",SUMPRODUCT(--(tbl[ID]=A2))>1) | all duplicate rows flagged / همه موارد |
 | Date window / دوره | =SUMIFS(tbl[kg],tbl[date],">="&Start,tbl[date],"<"&NextStart) | test midnight at next start / مرز نیمه‌شب |
 | Variance / انحراف | =IF(COUNT(B2:C2)=2,B2-C2,"") | direction not sign alone / جهت مطلوب |
 | Percent points / واحد درصد | =(Actual-Target)*100 | label pp not % / واحد درصد |
@@ -29,3 +29,6 @@ Prefer full start/end timestamps; for a time-only approved overnight shift use =
 ## Independent checks / کنترل مستقل
 Fixture: batches 100 kg / 10 kg waste and 900 kg / 18 kg waste produce 2.8%, not (10%+2%)/2=6%. 120 effective person-minutes for 60 kg gives 2 min/kg and 30 kg/person-hour. For a single boundary with opening 20, input 100, good 90, waste 5, other 10, closing 15, variance is zero. Cross-check expected values with scripts/kpi_math.py. Formula scanning is not recalculation.
 نمونه نرخ وزنی ۲٫۸٪ است نه ۶٪. ۱۲۰ نفردقیقه برای ۶۰ کیلو، ۲ دقیقه بر کیلو و ۳۰ کیلو بر نفرساعت. مثال تراز ۲۰+۱۰۰−۹۰−۵−۱۰−۱۵ صفر. کنترل مستقل با ابزار محاسبه، نه صرفاً شمارش فرمول.
+
+## Method selection / انتخاب روش
+Use [consulting workflow](consulting-workflow.md) to choose the formula and data model before implementing. Benchmark literal-equality duplicate checks on representative data; per-row SUMPRODUCT over the entire input table can become quadratic, so use an equivalent validated scalable method when needed. Do not introduce modern functions without checking the target Excel version.
