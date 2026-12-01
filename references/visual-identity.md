@@ -43,3 +43,23 @@ Use the host's supported spreadsheet generation and inspection tools. Confirm pa
 سه لایه مستقل: هویت برند، رنگ‌بندی موضوعی محصول/دستگاه/دوره، رنگ‌های معنایی شاخص و وضعیت. هر محصول و دستگاه در گزارش‌های قابل مقایسه رنگ ثابت داشته باشد. تغییر ماه یا فصل نباید معنای رنگ واقعی/هدف/حد یا وضعیت را تغییر دهد. رنگ برند نباید هشدار و خطا را نامفهوم کند. رنگ‌بندی گزارش مالی با گزارش تولید، کنترل کیفیت، دستگاه یا محصول یکسان تحمیل نشود. جدول‌ها، کادرها، عرض سلول، نمودار و فونت با همان هویت طراحی شوند. خوانایی، کنتراست، چاپ و بررسی واقعی اکسل شرط پذیرش است.
 
 Default existing design tokens remain a compatibility fallback until a brand-aware theme is actually implemented and tested. No version bump or public release is authorized by this reference.
+
+
+## P01-A executable resolver (development preview) / موتور اجرایی پالت
+Use the [design request example](../assets/design-request-example.json) as a schema example, not an actual brand identity. The requesting agent selects an archetype after inspecting the task and, when appropriate, verifies the official source and records evidence. The resolver does not browse websites, authenticate brand claims, infer identity from a company name, or download files. It accepts explicit verified/inferred/user-selected color inputs and records provenance; unverified inputs fall back to a context-specific palette.
+
+    python scripts/theme_engine.py assets/design-request-example.json
+
+Supported fields: archetype (general, production, food, quality, finance, sales, inventory, planning, maintenance, research, education, personal, environment, print), locale, density, owner, product, machine, period, audience, season, brand, categories and category_overrides. Brand kinds: unverified, user_selected, user_approved, official_guide, website_inferred. Supply owner, source_url and access_date for web-derived claims. Supply stable category identifiers, not rank or display position. Color assignment is deterministic and may repeat; use labels and optionally a persistent explicit category override registry. The resolver validates contrast and role separation; it records logo permission and a local asset reference only. It does not open or embed the asset (P01-C).
+
+Pilot application (optional theme input, existing defaults unchanged):
+
+    python scripts/build_production.py demo-brand.xlsx --lang fa --calendar jalali --year 1405 --design-request assets/design-request-example.json
+
+The production pilot uses resolved header/background/text/status colors and actual/target chart colors. Category colors, seasonal accent, density settings and logo metadata are available for subsequent layout integration, not all applied by this pilot. Other generators retain legacy defaults. Run the P01-A unit tests using:
+
+    python -m unittest discover -s tests -p test_theme_engine.py -v
+
+Actual Excel rendering, logo integration, dimensions, native format role reuse and print validation remain separate acceptance gates. No release or version change.
+
+فارسی: ابتدا عامل هوش مصنوعی هویت واقعی و منابع مجاز را احراز می‌کند؛ سپس درخواست طراحی را به موتور می‌دهد. موتور از ۱۴ سبک زمینه‌ای، رنگ‌های برند تأییدشده/انتخابی و رنگ‌های معنایی مستقل استفاده می‌کند. کنترل کنتراست و رنگ ثابت دسته‌ها خودکار است. در صورت نبود هویت معتبر، پالت متناسب با موضوع استفاده می‌شود. این مرحله موتور پالت است؛ تشخیص خودکار شرکت، دریافت یا جاسازی لوگو و اعمال همه جزئیات چیدمان در همه مولدها هنوز تکمیل نشده است.
