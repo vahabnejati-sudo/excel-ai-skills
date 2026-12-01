@@ -60,10 +60,12 @@ def calendar_rows(year,calendar):
     raw=subprocess.check_output(["node",str(ROOT/"scripts/date_dimension.mjs"),start,end],encoding="utf-8-sig",text=True)
     return list(csv.DictReader(io.StringIO(raw)))
 
-def build(output,lang="fa",calendar="jalali",year=1405,capacity=1):
+def build(output,lang="fa",calendar="jalali",year=1405,capacity=2):
     if lang not in ("fa","en","bilingual") or calendar not in ("jalali","gregorian"):
         raise ValueError("Unsupported locale/calendar")
     if not 1<=capacity<=10000: raise ValueError("capacity must be 1..10000")
+    # Microsoft recommends multiple initial table rows for row-context formulas.
+    capacity=max(2,capacity)
     rows=calendar_rows(year,calendar)
     if not 365<=len(rows)<=366: raise ValueError("calendar range incomplete")
     l=lambda k:label(k,lang)
@@ -223,7 +225,7 @@ if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__);p.add_argument("output",type=Path)
     p.add_argument("--lang",choices=("fa","en","bilingual"),default="fa")
     p.add_argument("--calendar",choices=("jalali","gregorian"),default="jalali")
-    p.add_argument("--year",type=int,default=None);p.add_argument("--capacity",type=int,default=1,help="Initial blank table rows, not a maximum")
+    p.add_argument("--year",type=int,default=None);p.add_argument("--capacity",type=int,default=2,help="Initial blank table rows, not a maximum")
     a=p.parse_args()
     if a.output.suffix.lower()!=".xlsx" or a.output.exists():p.error("Choose a new .xlsx output path")
     build(a.output,a.lang,a.calendar,a.year if a.year is not None else (1405 if a.calendar=="jalali" else 2026),a.capacity)
