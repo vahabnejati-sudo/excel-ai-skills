@@ -3,6 +3,7 @@ import argparse
 import json
 from pathlib import Path
 import xlsxwriter
+from workbook_locale import LocalizedWorkbook, calendar_name, currency_name, unit_name, scope_name, persian_terms
 from dashboard_design import dashboard, report_label, polish_chart
 from finance_math import PNL_FIELDS
 from build_production import calendar_rows
@@ -21,7 +22,7 @@ def build(output,kind,lang,calendar,year,currency):
     def tr(en,fa):return en if lang=="en" else fa if lang=="fa" else fa+" / "+en
     def label(k):return tr(*NAMES[k])
     tok=json.loads((ROOT/"assets/design-tokens.json").read_text(encoding="utf-8"))["color"]
-    with xlsxwriter.Workbook(str(output),{"strings_to_formulas":False,"strings_to_urls":False}) as w:
+    with LocalizedWorkbook(str(output),{"strings_to_formulas":False,"strings_to_urls":False},lang=lang,family="finance") as w:
         w.set_calc_mode("auto")
         report=w.add_worksheet("Report")
         data=w.add_worksheet("Inputs")
@@ -54,7 +55,7 @@ def build(output,kind,lang,calendar,year,currency):
             monthnames.append(tr(en,fa));cal.write(m,0,monthnames[-1]);cal.write_datetime(m,1,date.fromisoformat(rr[0]["GregorianDate"]),df);cal.write_datetime(m,2,date.fromisoformat(rr[-1]["GregorianDate"]),df);cal.write_string(m,3,rr[0]["JalaliDate"]);cal.write_string(m,4,rr[-1]["JalaliDate"])
         def header(s,t,end):
             s.merge_range(0,0,0,end,t,title);s.set_row(0,34)
-            s.merge_range(1,0,1,end,tr("Year / currency and scale","سال / واحد پول و مقیاس")+f": {year} | {currency} | "+calendar,txt);s.set_row(1,28)
+            s.merge_range(1,0,1,end,tr("Year / currency and scale","سال / واحد پول و مقیاس")+f": {year} | {currency_name(currency,lang)} | "+calendar_name(calendar,lang),txt);s.set_row(1,28)
         if kind=="pnl":
             header(report,tr("Management profit and loss","گزارش مدیریتی سود و زیان"),10)
             header(data,tr("Monthly finance inputs","ورودی ماهانه مالی"),13)
