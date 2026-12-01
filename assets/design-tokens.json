@@ -1,0 +1,7 @@
+{
+  "version": "1.0.0",
+  "color": {"background":"#FFFFFF","surface":"#F3F6FA","header":"#17365D","headerText":"#FFFFFF","text":"#172B4D","mutedText":"#475569","actual":"#1D4ED8","inputText":"#1D4ED8","inputFill":"#EAF2FF","success":"#166534","successFill":"#E7F5EC","warning":"#92400E","warningFill":"#FFF3D6","danger":"#991B1B","dangerFill":"#FDE8E8","unknown":"#475569","unknownFill":"#F1F5F9","border":"#D5DCE5"},
+  "font": {"fa":{"title":["B Titr","Tahoma","Arial"],"body":["B Nazanin","Tahoma","Arial"]},"en":{"title":["Aptos","Calibri","Arial"],"body":["Aptos","Calibri","Arial"]},"bodyPt":11,"headerPt":12,"titlePt":16},
+  "layout":{"normalRowHeightPt":22,"headerRowHeightPt":26,"minNormalTextContrast":4.5,"defaultZoomPercent":100,"statusRequiresText":true},
+  "status":{"pass":{"en":"Pass","fa":"منطبق"},"fail":{"en":"Fail","fa":"عدم انطباق"},"warning":{"en":"Warning","fa":"هشدار"},"unknown":{"en":"Unverified","fa":"تأیید نشده"},"na":{"en":"Not applicable","fa":"نامرتبط"}}
+}

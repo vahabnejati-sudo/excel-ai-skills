@@ -1,0 +1,41 @@
+---
+name: excel-professional-master
+description: Build, audit, repair, and redesign professional Excel workbooks, formulas, tables, charts, bilingual Persian/English management dashboards, Solar Hijri/Gregorian reporting, production and food-safety KPIs, and audit evidence. Use for XLSX tasks involving design, calculation, quality, regulatory reporting, or reusable templates. ساخت، اصلاح و کنترل اکسل فارسی و انگلیسی، تاریخ شمسی، داشبورد مدیریتی، شاخص تولید و ایمنی غذا.
+---
+# Excel Professional Master v1.0.0
+
+## Mandatory workflow / گردش کار الزامی
+1. Establish purpose, audience, Excel version, language (fa/en/bilingual), calendar, reporting period, data grain, units, refresh method, and regulatory scope. Infer safe defaults; document assumptions. Never invent data or legal limits.
+   هدف، مخاطب، نسخه اکسل، زبان، تقویم، دوره، دانه‌بندی، واحد، روش به‌روزرسانی و دامنه قانونی را مشخص کن؛ فرضیات را ثبت کن و داده یا حد قانونی نساز.
+2. For an existing workbook, inspect sheets, values, formulas, named ranges, charts, pivots, queries, macros, validations, formats and dependencies; save a separate copy. Preserve identifiers, original data, layout and features unless asked to change them. Never silently remove sheets or records.
+   فایل مرجع را ابتدا بررسی و نسخه جداگانه تهیه کن؛ داده، شناسه، فرمول، نمودار، قالب و امکانات را بدون درخواست تغییر نده.
+3. Read relevant references below; for new designs establish a design system before styling. Use the host's supported spreadsheet capability. Prefer native editable XLSX tables/charts and compatible formulas; do not silently substitute static pictures, external links, or macros.
+   منابع مرتبط را بخوان، سیستم طراحی را قبل از اجرا تعیین کن؛ از ابزار معتبر محیط و جداول و نمودارهای قابل ویرایش استفاده کن.
+4. Build input → transformation → calculations → report. Keep raw data immutable, use unique keys and reconciliation checks; use only necessary sheets. Define numerator/denominator, period, scope, direction, target and limit for each KPI.
+   مسیر داده خام تا گزارش، کلید یکتا، کنترل مغایرت، حداقل شیت لازم، تعریف کامل شاخص و حدود مصوب را رعایت کن.
+5. For regulated data, consult `references/food-safety.md` and `references/sources.md`. Resolve applicable jurisdiction, product, standard edition and effective dates from authoritative sources. Distinguish mandatory law, contract, certification, and internal target. Missing evidence = UNVERIFIED, never compliant. Do not release/approve lots automatically.
+   برای گزارش نظارتی، حوزه قانونی، محصول، ویرایش و تاریخ اجرا را از منبع معتبر احراز کن. وضعیت نامشخص را تأییدشده نشان نده؛ آزادسازی محموله خودکار ممنوع.
+6. Apply `references/localization.md` for Persian and dual-calendar data. Native Gregorian date serials remain the sortable calculation key; use validated Jalali dimensions and preserve raw date. Do not rely on an Excel display mask to convert calendars.
+   تاریخ میلادی واقعی کلید محاسبه و تاریخ شمسی اعتبارسنجی‌شده نمایشی/گروه‌بندی باشد.
+7. Run `references/qa.md` checks: independent numerical reconciliation, formula recalculation in the target engine if available, edge cases, append/refresh, visual inspection, chart and print checks. The optional scripts provide supplementary checks, not full Excel calculation. Do not claim a test was run if it was not.
+   کنترل عددی مستقل، محاسبه مجدد، آزمون داده جدید، بازبینی دیداری و چاپ انجام بده؛ آزمون اجرا نشده را موفق اعلام نکن.
+8. Deliver file, concise findings, assumptions, exceptions, exact refresh steps and QA status. Never publish private information; use synthetic examples in shared artifacts.
+   فایل، خلاصه، فرضیات، خطاها، روش به‌روزرسانی و نتیجه آزمون را تحویل بده؛ در نمونه عمومی فقط داده ساختگی مشخص‌شده استفاده کن.
+
+## Reference map / نقشه منابع
+- [Workbook and formulas / معماری و فرمول](references/workbook.md)
+- [Visual design and charts / طراحی و نمودار](references/design.md)
+- [Localization and calendar / زبان و تقویم](references/localization.md)
+- [Food safety and audits / ایمنی غذا و ممیزی](references/food-safety.md)
+- [KPI definitions / فرهنگ شاخص](assets/kpi-catalog.csv)
+- [Design tokens / توکن طراحی](assets/design-tokens.json)
+- [Legal/standard source registry / منابع](references/sources.md)
+- [QA and acceptance tests / کنترل کیفیت](references/qa.md)
+
+## Optional executable helpers / ابزارهای اختیاری
+- `node scripts/calendar.mjs g2j 2026-12-01` or `j2g 1405/09/10`: modern Persian calendar conversion; see supported interval in localization reference.
+- `node scripts/date_dimension.mjs 2024-01-01 2030-12-31 > calendar.csv`: generate bilingual date dimensions for Excel lookup. / ساخت جدول تقویم دوزبانه.
+- `python scripts/audit_xlsx.py workbook.xlsx`: read-only ZIP/XML structural scan; nonzero exit on findings classified as errors. Not formula calculation, regulatory validation or a guarantee of Excel compatibility.
+- `node --test tests/calendar.test.mjs` and `python -m unittest discover -s tests`: run package tests.
+
+When required tools, data, standards or target Excel are unavailable, report the exact limitation rather than claiming full compliance.
