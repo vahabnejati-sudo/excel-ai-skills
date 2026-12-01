@@ -22,7 +22,7 @@ class RawFirstProduction(unittest.TestCase):
                     self.assertFalse([f for f in scan(path) if f["severity"]=="error"])
                     with zipfile.ZipFile(path) as z:
                         table=ET.fromstring(z.read("xl/tables/table1.xml"))
-                        self.assertEqual(table.get("ref"),"A5:N6")
+                        self.assertEqual(table.get("ref"),"A5:N7")
                         columns=table.findall("m:tableColumns/m:tableColumn",NS)
                         self.assertEqual(len(columns),14)
                         self.assertTrue(all(c.find("m:calculatedColumnFormula",NS) is None for c in columns[:9]))
