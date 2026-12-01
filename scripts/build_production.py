@@ -10,6 +10,7 @@ import subprocess
 from datetime import date
 from pathlib import Path
 import xlsxwriter
+from workbook_locale import LocalizedWorkbook, calendar_name, currency_name, unit_name, scope_name, persian_terms
 from dashboard_design import dashboard, report_label, polish_chart
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -23,11 +24,11 @@ LABELS={
 "scope":("One row per unique completed system boundary; kg and effective person-hours.","هر ردیف یک مرز یکتای فرآیند؛ کیلوگرم و نفرساعت مؤثر."),
 "capacity":("Reserved input rows","ظرفیت ردیف ورودی"),
 "id":("Boundary ID","شناسه مرز"),"date":("Input date","تاریخ ورودی"),
-"opening":("Opening WIP kg","موجودی ابتدا kg"),"input":("Input kg","ورودی kg"),
-"good":("Good output kg","خروجی سالم kg"),"waste":("Waste kg","ضایعات kg"),
-"other":("Other output kg","سایر خروجی kg"),"closing":("Closing WIP kg","موجودی پایان kg"),
+"opening":("Opening WIP kg","موجودی ابتدا کیلوگرم"),"input":("Input kg","ورودی کیلوگرم"),
+"good":("Good output kg","خروجی سالم کیلوگرم"),"waste":("Waste kg","ضایعات کیلوگرم"),
+"other":("Other output kg","سایر خروجی کیلوگرم"),"closing":("Closing WIP kg","موجودی پایان کیلوگرم"),
 "labor":("Labor hours","نفرساعت"),"native":("Gregorian date","تاریخ میلادی"),
-"month":("Month number","شماره ماه"),"status":("Row status","وضعیت ردیف"),"balance":("Balance variance kg","مغایرت تراز kg"),
+"month":("Month number","شماره ماه"),"status":("Row status","وضعیت ردیف"),"balance":("Balance variance kg","مغایرت تراز کیلوگرم"),
 "ok":("Valid","معتبر"),"bad":("Invalid","نامعتبر"),"allbad":("Invalid rows (whole input)","ردیف نامعتبر (کل ورودی)"),
 "accepted":("Valid rows in period","ردیف معتبر دوره"),"rate":("Waste rate","درصد ضایعات"),
 "yield":("Good output yield","بازده خروجی سالم"),"productivity":("Input kg/person-hour","کیلو ورودی بر نفرساعت"),
@@ -37,7 +38,7 @@ LABELS={
 "count":("Valid records","تعداد رکورد معتبر"),"no_target":("Target is internal only, not a legal or food-safety limit.","هدف صرفاً داخلی است، نه حد قانونی یا ایمنی غذا."),
 "targetstatus":("Target comparison","مقایسه هدف"),"within":("At/below target","در حد هدف یا کمتر"),
 "above":("Above target","بالاتر از هدف"),"unknown":("Not evaluated","ارزیابی نشده"),
-"absbalance":("Absolute row balance sum kg","مجموع قدرمطلق مغایرت kg"),
+"absbalance":("Absolute row balance sum kg","مجموع قدرمطلق مغایرت کیلوگرم"),
 "note":("No automatic lot release. Review every exception and verify in target Excel.","آزادسازی خودکار ندارد؛ استثناها و عملکرد را در اکسل هدف بررسی کنید.")
 }
 def label(key,lang):
@@ -64,7 +65,7 @@ def build(output,lang="fa",calendar="jalali",year=1405,capacity=500):
     if not 365<=len(rows)<=366: raise ValueError("calendar range incomplete")
     l=lambda k:label(k,lang)
     token=json.loads((ROOT/"assets/design-tokens.json").read_text(encoding="utf-8"))["color"]
-    with xlsxwriter.Workbook(str(output),{"strings_to_formulas":False,"strings_to_urls":False}) as w:
+    with LocalizedWorkbook(str(output),{"strings_to_formulas":False,"strings_to_urls":False},lang=lang,family="production") as w:
         w.set_calc_mode("auto")
         report=w.add_worksheet("Report"); data=w.add_worksheet("Data"); cal=w.add_worksheet("Calendar")
         font="Tahoma" if lang!="en" else "Calibri"
@@ -99,15 +100,17 @@ def build(output,lang="fa",calendar="jalali",year=1405,capacity=500):
             cal.write_datetime(i,1,g,datefmt)
             cal.write_string(i,2,r["JalaliDate"])
             cal.write_number(i,3,month)
-            cal.write_string(i,4,r["MonthFa"])
-            cal.write_string(i,5,r["MonthEn"])
+            if lang!="en":cal.write_string(i,4,r["MonthFa"])
+            if lang!="fa":cal.write_string(i,5,r["MonthEn"])
+        if lang=="fa":cal.set_column("F:F",18,None,{"hidden":True})
+        elif lang=="en":cal.set_column("E:E",18,None,{"hidden":True})
         lastcal=len(rows)+1
         keys=f"Calendar!$A$2:$A${lastcal}"
         gdates=f"Calendar!$B$2:$B${lastcal}"
         months=f"Calendar!$D$2:$D${lastcal}"
         data.merge_range("A1:N1",l("title"),title);data.set_row(0,32)
         data.merge_range("A2:N2",l("entry"),note);data.set_row(1,34)
-        data.merge_range("A3:N3",l("dates")+" "+("YYYY/MM/DD" if calendar=="jalali" else "YYYY-MM-DD"),note);data.set_row(2,34)
+        data.merge_range("A3:N3",l("dates")+" "+(("سال/ماه/روز" if calendar=="jalali" else "سال-ماه-روز") if lang=="fa" else ("YYYY/MM/DD" if calendar=="jalali" else "YYYY-MM-DD")),note);data.set_row(2,34)
         data.merge_range("A4:N4",l("scope")+" | "+l("capacity")+f": {capacity}",note);data.set_row(3,34)
         cols=["id","date","opening","input","good","waste","other","closing","labor","native","month","status","balance","absbalance"]
         names=[l(k) for k in cols]
