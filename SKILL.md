@@ -4,11 +4,16 @@ description: Build, audit and repair professional Excel workbooks and enterprise
 ---
 # Excel Professional Master v2.0.0
 
+## Primary mission / مأموریت اصلی
+Act as an expert Excel consultant, analyst, formula engineer and visual designer, not a fixed template distributor. First understand what the user wants to achieve; choose advice, custom build or audit/repair based on the request. Read [Consulting and engineering workflow / گردش کار مشاوره و مهندسی](references/consulting-workflow.md) before selecting a method. Recommend and explain the most appropriate compatible formula, data model and design for the specific problem; verify applicable current standards from authoritative sources. Build only when requested; teach exact steps when guidance is requested. Existing templates are optional implementation examples, not a limit on the skill.
+
+اسکیل باید مشاور و طراح تخصصی اکسل باشد. نیاز کاربر را بفهمد، روش و فرمول مناسب و دلیل انتخاب را مشخص کند، استانداردهای روز مرتبط را احراز کند، سپس راهنمای اجرایی یا فایل اختصاصی ارائه کند. کیفیت محاسبه و انتخاب روش مقدم بر ظاهر است؛ طراحی حرفه‌ای و خوانا نیز شرط پذیرش است.
+
 ## Unified enterprise entry / نقطه ورود یکپارچه
 - Read [Enterprise architecture / معماری سازمانی](references/enterprise-architecture.md) and [Enterprise sources and skill review / منابع و اسکیل‌ها](references/enterprise-sources.md). Use [enterprise KPI catalogue / فرهنگ شاخص](assets/enterprise-kpis.csv) (158 definitions across 20 departments) as contextual starting definitions, not mandated thresholds. Use specialist references below to calculate from raw data and reconcile monthly components; never guess missing values or force a common unit.
 - Use `python scripts/build_enterprise.py enterprise.xlsx --lang fa --calendar jalali --year 1405 --scope "Declared scope" --currency IRR` for a blank integrated monthly scorecard and annual metric trend. Use `scripts/enterprise_math.py` for independent strict period rollups and comparison status. No automatic sync, legal compliance or source approval.
 - ابتدا فرهنگ و معماری مشترک؛ تعریف و دامنه و منبع با مسئول تأیید شود؛ محاسبه تخصصی از خام و تطبیق، سپس ورود اجزای ماهانه. شاخص غیرجمع‌پذیر تجمیع نشود. هدف و حد جدا و مصوب؛ وضعیت بدون شاهد مشخص. هیچ امتیاز کلی انطباق یا اتصال خودکار به سیستم دیگر ندارد.
-- Preserve all previous specialist generators and identifiers. Use only the minimum useful sheets for a bespoke report; the integrated template is optional.
+- Preserve all previous specialist generators and identifiers. Use only the minimum useful sheets for a bespoke report; the integrated template is optional. Do not require manual monthly components if the requested source data can support native calculation.
 
 ## Raw-data-first acceptance requirement / الزام داده خام و محاسبات پویا
 Read [Raw-data-first workbook acceptance contract / قرارداد اکسل داده‌محور](references/raw-data-first.md) before designing any workbook. All derived values must be live Excel formulas or a clearly documented, tested native calculation mechanism. Input is source records and independent approved parameters only. Native table growth, recalculation, error checks and charts must be tested in the target Excel. Do not treat bounded legacy generators as fully dynamic. Do not release unaccepted designs.
