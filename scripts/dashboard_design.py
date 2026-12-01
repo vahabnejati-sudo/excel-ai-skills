@@ -199,7 +199,7 @@ def dashboard(workbook, lang, family, year, calendar, color, *, scope="", unit="
         categories = "=Report!$A$28:$A$39"
         series = [(tr("Actual waste", "ضایعات واقعی"), "=Report!$C$28:$C$39", color["actual"])]
         line = workbook.add_chart({"type": "line"})
-        line.add_series({"name": tr("Approved target", "هدف مصوب"), "categories": categories, "values": "=Report!$D$28:$D$39", "line": {"color": color["success"], "width": 2, "dash_type": "dash"}})
+        line.add_series({"name": tr("Approved target", "هدف مصوب"), "categories": categories, "values": "=Report!$D$28:$D$39", "line": {"color": color.get("target",color["success"]), "width": 2, "dash_type": "dash"}})
         chart.combine(line)
         chart.set_y_axis({"num_format": "0%", "min": 0})
         chart_title = tr("Monthly waste trend", "روند ماهانه ضایعات")
