@@ -4,7 +4,7 @@ from pathlib import Path
 import xlsxwriter
 from theme_engine import resolve
 from format_engine import NativeStyles, fit_column, fit_row
-from layout_engine import DashboardLayout, card_slots, merge_text, write_selector
+from layout_engine import DashboardLayout, card_slots, merge_text
 
 def tr(lang,fa,en):
     return fa if lang=="fa" else en
@@ -63,8 +63,6 @@ def register(path,lang):
         table(s,st,headers,rows,["identifier","text","status","description"],
               [("input","text")]*4,"EquipmentRegister")
         # Native table filter and data validation, without a decorative dashboard.
-        for i,row in enumerate(rows,5):
-            write_selector(s,i,2,status,row[2],st.get("input","text"))
         s.data_validation(5,2,1048575,2,{"validate":"list","source":status,"ignore_blank":True})
         for value,role in zip(status,("warning","unknown","success")):
             s.conditional_format(5,2,1048575,2,{"type":"cell","criteria":"==","value":'"'+value+'"',"format":st.get(role)})
@@ -95,7 +93,6 @@ def finance(path,lang):
         s.set_row(4,34)
         s.add_table(4,0,8,3,{"name":"BudgetData","style":None,"columns":specs})
         for i,row in enumerate(rows,5):
-            s.write_row(i,0,row[:3])
             for j,v in enumerate(row[:3]):s.write(i,j,v,formats[j])
             s.write_formula(i,3,formula,formats[3],row[1]-row[2])
         # Totals above data: growth cannot overwrite the summary.
@@ -121,6 +118,9 @@ def dashboard(path,lang):
         table(s,st,headers,rows,["text","number","number"],[("input","text"),("input","mass"),("input","mass")],"DemoProduction")
         s.print_area(0,0,7,2)
         l=DashboardLayout(d,theme);l.configure()
+        # Three equal-width cards fill the full grid, with one gutter per block.
+        for col in range(12):d.set_column_pixels(col,col,14 if col%4==3 else 72)
+        l.grid_pixels=3*(3*72+14)
         l.header(t("داشبورد تولید","Production dashboard"),t("نمونه ساختگی | سه دوره | کیلوگرم","Synthetic example | three periods | kg"),st.get("title"),st.get("note"),st.get("calculated"))
         nav=w.add_format({"font_name":st.fonts["body"],"font_color":theme["color"]["inputText"],"bg_color":theme["color"]["inputFill"],"underline":1})
         d.write_url("A5","internal:'"+s.name+"'!A1",nav,t("ورود داده","Edit data"))
