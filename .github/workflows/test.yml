@@ -58,3 +58,12 @@ jobs:
         with:
           name: blank-quality-workbooks
           path: quality-*.xlsx
+      - run: |
+          python scripts/build_enterprise.py enterprise-fa.xlsx --lang fa --calendar jalali --year 1405 --scope "Blank public demo" --currency IRR
+          python scripts/build_enterprise.py enterprise-en.xlsx --lang en --calendar gregorian --year 2026 --scope "Blank public demo" --currency USD
+          python scripts/build_enterprise.py enterprise-bilingual.xlsx --lang bilingual --calendar jalali --year 1405 --scope "Blank public demo" --currency IRR
+          for f in enterprise-*.xlsx; do python scripts/audit_xlsx.py "$f" || exit 1; done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: blank-enterprise-workbooks
+          path: enterprise-*.xlsx

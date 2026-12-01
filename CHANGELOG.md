@@ -1,5 +1,11 @@
 # Changelog / تغییرات
 
+## 2.0.0
+- Unified enterprise layer: 158 contextual KPI definitions across 20 departments, bilingual semantic contract, source and skill review, shared Decimal evaluation and strict period rollups.
+- Native integrated monthly scorecard and annual selected-metric trend with distinct actual, target and limit; Persian/English/bilingual, Jalali/Gregorian.
+- Existing specialist builders retained. Added independent and structural tests; no statutory conformity, automatic ERP integration or bug-free claim.
+- لایه یکپارچه شاخص سازمانی، ۱۵۸ شاخص در ۲۰ حوزه، منابع، محاسبات و قالب مشترک؛ حفظ ابزارهای قبلی و آزمون. بدون ادعای انطباق یا اتصال خودکار.
+
 ## 1.4.0
 - QC/QA management playbook, updated quality sources, KPI dictionary and evidence registers.
 - Native expected-check/CAPA dashboard and independent sampling, capability, I-MR and DPMO helpers.

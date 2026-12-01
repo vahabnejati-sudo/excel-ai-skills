@@ -1,8 +1,14 @@
 ---
 name: excel-professional-master
-description: Build, audit, repair, and redesign professional Excel workbooks, formulas, tables, charts, bilingual Persian/English management dashboards, Solar Hijri/Gregorian reporting, production planning, capacity, work study, OPC/FPC, OEE, labor/time loss, QC, QA, SPC, AQL, CAPA, measurement management and food-safety KPIs, financial reporting, profit and loss, manufacturing cost, budgets, and audit evidence. Use for XLSX tasks involving design, calculation, quality, regulatory reporting, or reusable templates. ساخت، اصلاح و کنترل اکسل فارسی و انگلیسی، تاریخ شمسی، داشبورد مدیریتی، برنامه‌ریزی تولید، ظرفیت، نفرساعت، پرت، OPC/FPC، OEE و شاخص تولید، کنترل و تضمین کیفیت، ایمنی غذا، سود و زیان، بهای تمام‌شده، بودجه و حسابداری صنعتی.
+description: Build, audit and repair professional Excel workbooks and enterprise KPI dashboards in Persian and English with Solar Hijri and Gregorian dates. Use for production, planning, QC, QA, food safety, warehouse, accounting, costing, sales, procurement, R&D, HR, maintenance, HSE, management, logistics, marketing, projects and other organizational reporting. ساخت و کنترل اکسل، شاخص سازمانی و داشبورد فارسی و انگلیسی، تاریخ شمسی، تولید، کیفیت، انبار، مالی، فروش، تحقیق و توسعه و مدیریت.
 ---
-# Excel Professional Master v1.4.0
+# Excel Professional Master v2.0.0
+
+## Unified enterprise entry / نقطه ورود یکپارچه
+- Read [Enterprise architecture / معماری سازمانی](references/enterprise-architecture.md) and [Enterprise sources and skill review / منابع و اسکیل‌ها](references/enterprise-sources.md). Use [enterprise KPI catalogue / فرهنگ شاخص](assets/enterprise-kpis.csv) (158 definitions across 20 departments) as contextual starting definitions, not mandated thresholds. Use specialist references below to calculate from raw data and reconcile monthly components; never guess missing values or force a common unit.
+- Use `python scripts/build_enterprise.py enterprise.xlsx --lang fa --calendar jalali --year 1405 --scope "Declared scope" --currency IRR` for a blank integrated monthly scorecard and annual metric trend. Use `scripts/enterprise_math.py` for independent strict period rollups and comparison status. No automatic sync, legal compliance or source approval.
+- ابتدا فرهنگ و معماری مشترک؛ تعریف و دامنه و منبع با مسئول تأیید شود؛ محاسبه تخصصی از خام و تطبیق، سپس ورود اجزای ماهانه. شاخص غیرجمع‌پذیر تجمیع نشود. هدف و حد جدا و مصوب؛ وضعیت بدون شاهد مشخص. هیچ امتیاز کلی انطباق یا اتصال خودکار به سیستم دیگر ندارد.
+- Preserve all previous specialist generators and identifiers. Use only the minimum useful sheets for a bespoke report; the integrated template is optional.
 
 ## Mandatory workflow / گردش کار الزامی
 1. Establish purpose, audience, Excel version, language (fa/en/bilingual), calendar, reporting period, data grain, units, refresh method, and regulatory scope. Infer safe defaults; document assumptions. Never invent data or legal limits.
