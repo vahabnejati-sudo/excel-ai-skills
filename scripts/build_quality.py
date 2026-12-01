@@ -3,6 +3,7 @@ import argparse,json
 from datetime import date
 from pathlib import Path
 import xlsxwriter
+from workbook_locale import LocalizedWorkbook, calendar_name, currency_name, unit_name, scope_name, persian_terms
 from dashboard_design import dashboard, report_label, polish_chart
 from build_production import calendar_rows
 ROOT=Path(__file__).resolve().parents[1]
@@ -15,7 +16,7 @@ def build(output,lang,calendar,year,capacity=500):
     def q(s):return '"'+s.replace('"','""')+'"'
     t=json.loads((ROOT/"assets/design-tokens.json").read_text(encoding="utf-8"))["color"]
     passcode,failcode,unknown,invalid="PASS","FAIL","UNVERIFIED","INVALID"
-    with xlsxwriter.Workbook(str(output),{"strings_to_formulas":False,"strings_to_urls":False}) as w:
+    with LocalizedWorkbook(str(output),{"strings_to_formulas":False,"strings_to_urls":False},lang=lang,family="quality") as w:
         w.set_calc_mode("auto")
         rep=w.add_worksheet("Report");qc=w.add_worksheet("Checks");ca=w.add_worksheet("CAPA");cal=w.add_worksheet("Calendar")
         def f(**kw):return w.add_format({"font_name":"Calibri" if lang=="en" else "Tahoma","font_size":11,"font_color":t["text"],**kw})
@@ -45,8 +46,8 @@ def build(output,lang,calendar,year,capacity=500):
             s.merge_range(range2,instructions,note);s.set_row(1,35);s.set_row(2,35)
         heading(qc,"A1:L1","A2:L3",tr("Expected QC check register","دفتر کنترل‌های مورد انتظار"),
                 tr("Prepopulate every required check from the approved plan. Enter reviewed PASS/FAIL only with evidence. Critical Y/N; all due dates in selected year. Blank result is unresolved; no automatic release.",
-                   "تمام کنترل‌های لازم از برنامه مصوب ثبت شوند. PASS/FAIL فقط پس از بررسی و با شاهد؛ بحرانی Y/N؛ تاریخ موعد در سال انتخابی. نتیجه خالی حل‌نشده؛ آزادسازی خودکار ندارد."))
-        labels=[tr(*a) for a in [("Check ID","شناسه کنترل"),("Lot/product","بچ/محصول"),("Stage","مرحله"),("Critical Y/N","بحرانی Y/N"),("Due date text","تاریخ موعد متنی"),("Spec/plan revision","نسخه حد/برنامه"),("Reviewed result","نتیجه بازبینی‌شده"),("Evidence ID","شناسه شاهد"),("Reviewer","بازبین"),("Due Gregorian","موعد میلادی"),("Calculated status","وضعیت محاسباتی"),("Critical unresolved","بحرانی حل‌نشده")]]
+                   "تمام کنترل‌های لازم از برنامه مصوب ثبت شوند. قبول یا رد فقط پس از بررسی و با شاهد؛ بحرانی بله یا خیر؛ تاریخ موعد در سال انتخابی. نتیجه خالی حل‌نشده؛ آزادسازی خودکار ندارد."))
+        labels=[tr(*a) for a in [("Check ID","شناسه کنترل"),("Lot/product","بچ/محصول"),("Stage","مرحله"),("Critical Y/N","بحرانی (بله یا خیر)"),("Due date text","تاریخ موعد متنی"),("Spec/plan revision","نسخه حد/برنامه"),("Reviewed result","نتیجه بازبینی‌شده"),("Evidence ID","شناسه شاهد"),("Reviewer","بازبین"),("Due Gregorian","موعد میلادی"),("Calculated status","وضعیت محاسباتی"),("Critical unresolved","بحرانی حل‌نشده")]]
         qc.add_table(4,0,4+capacity,11,{"name":"tblQC","style":"Table Style Medium 2","columns":[{"header":a,"header_format":hdr} for a in labels]})
         qc.set_column("A:L",24 if lang=="bilingual" else 19);qc.set_column("F:I",25);qc.set_row(4,46);qc.freeze_panes(5,2);qc.repeat_rows(4)
         for r in range(5,5+capacity):
@@ -64,7 +65,7 @@ def build(output,lang,calendar,year,capacity=500):
         qc.protect()
         heading(ca,"A1:L1","A2:L3",tr("Corrective action register","دفتر اقدامات اصلاحی"),
                 tr("Use OPEN/CLOSED as requested status. Closure requires cause, action, effectiveness evidence and authorized reviewer/date. All dates must be in selected year; cross-year cases require extended custom register.",
-                   "وضعیت درخواستی OPEN/CLOSED. اختتام با علت، اقدام، شاهد اثربخشی و مسئول/تاریخ تایید. تاریخ‌ها در سال انتخابی؛ پرونده میان‌سالی نیازمند دفتر توسعه‌یافته."))
+                   "وضعیت درخواستی باز یا مختومه. اختتام با علت، اقدام، شاهد اثربخشی و مسئول/تاریخ تایید. تاریخ‌ها در سال انتخابی؛ پرونده میان‌سالی نیازمند دفتر توسعه‌یافته."))
         cl=[tr(*a) for a in [("Case ID","شناسه پرونده"),("Finding/source","یافته/منبع"),("Owner","مسئول"),("Due date text","موعد متنی"),("Root cause","علت ریشه‌ای"),("Action","اقدام"),("Effectiveness evidence","شاهد اثربخشی"),("Closure approver","مسئول اختتام"),("Closure date text","تاریخ اختتام متنی"),("Requested state","وضعیت درخواستی"),("Due Gregorian","موعد میلادی"),("Calculated state","وضعیت محاسباتی")]]
         ca.add_table(4,0,4+capacity,11,{"name":"tblCAPA","style":"Table Style Medium 2","columns":[{"header":a,"header_format":hdr} for a in cl]})
         ca.set_column("A:L",22);ca.set_column("E:G",34);ca.set_row(4,48);ca.freeze_panes(5,2)
@@ -81,10 +82,10 @@ def build(output,lang,calendar,year,capacity=500):
         ca.protect()
         rep.set_column("A:A",40 if lang=="bilingual" else 34);rep.set_column("B:B",18);rep.set_column("C:H",13);rep.set_zoom(90)
         rep.merge_range("A1:H1",tr("Quality management dashboard","داشبورد مدیریت کیفیت"),title);rep.set_row(0,34)
-        rep.merge_range("A2:H2",tr("Reporting year / calendar","سال گزارش / تقویم")+f": {year} | {calendar}",note)
+        rep.merge_range("A2:H2",tr("Reporting year / calendar","سال گزارش / تقویم")+f": {year} | {calendar_name(calendar,lang)}",note)
         rep.write("A3",tr("As-of date (text from Calendar)","تاریخ مبنا (متن تقویم)"),hdr);rep.write_blank("B3",None,txt)
         rep.write("A4",tr("As-of Gregorian","تاریخ مبنا میلادی"),hdr);rep.write_formula("B4","="+date_expr("B3"),df,"")
-        rep.merge_range("C3:H5",tr("All checks in the entered plan are shown, regardless of due date. Review plan completeness externally. As-of used only for CAPA overdue and closure. No release decision.","تمام کنترل‌های ثبت‌شده مستقل از موعد نمایش داده می‌شوند. تکمیل برنامه خارج فایل احراز شود. تاریخ مبنا فقط برای معوق و اختتام CAPA؛ بدون تصمیم آزادسازی."),note)
+        rep.merge_range("C3:H5",tr("All checks in the entered plan are shown, regardless of due date. Review plan completeness externally. As-of used only for CAPA overdue and closure. No release decision.","تمام کنترل‌های ثبت‌شده مستقل از موعد نمایش داده می‌شوند. تکمیل برنامه خارج فایل احراز شود. تاریخ مبنا فقط برای معوق و اختتام اقدامات اصلاحی؛ بدون تصمیم آزادسازی."),note)
         def qr(j):return f"tblQC[{labels[j]}]"
         def cr(j):return f"tblCAPA[{cl[j]}]"
         def write(r,en,fa,formula,fmt=num,cache=""):

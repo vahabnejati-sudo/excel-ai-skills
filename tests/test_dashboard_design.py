@@ -13,6 +13,7 @@ from build_quality import build as quality
 from build_finance import build as finance
 from build_enterprise import build as enterprise
 from audit_xlsx import scan
+from workbook_locale import sheet_name, translate_formula
 
 NS = {"m": "http://schemas.openxmlformats.org/spreadsheetml/2006/main"}
 
@@ -35,13 +36,13 @@ class DashboardDesignTests(unittest.TestCase):
                     with zipfile.ZipFile(path) as z:
                         self.assertIsNone(z.testzip())
                         book = ET.fromstring(z.read("xl/workbook.xml"))
-                        self.assertEqual([x.get("name") for x in book.findall("m:sheets/m:sheet", NS)], original + ["Dashboard"])
+                        self.assertEqual([x.get("name") for x in book.findall("m:sheets/m:sheet", NS)], [sheet_name(n,"fa") for n in original + ["Dashboard"]])
                         self.assertEqual(int(book.find("m:bookViews/m:workbookView", NS).get("activeTab")), len(original))
                         sheet = ET.fromstring(z.read(f"xl/worksheets/sheet{len(original)+1}.xml"))
                         self.assertEqual(sheet.find("m:sheetViews/m:sheetView", NS).get("rightToLeft"), "1")
                         self.assertIsNotNone(sheet.find("m:sheetProtection", NS))
                         formulas = {x.get("r"): x.find("m:f", NS).text for x in sheet.findall(".//m:c", NS) if x.find("m:f", NS) is not None}
-                        self.assertIn(expected_ref, formulas["A9"])
+                        self.assertIn(translate_formula(expected_ref,"fa",name), formulas["A9"])
                         self.assertIn("ISNUMBER", formulas["A9"])
                         self.assertGreaterEqual(len(formulas), 8)
                         self.assertEqual(len(sheet.findall("m:hyperlinks/m:hyperlink", NS)), len(original))

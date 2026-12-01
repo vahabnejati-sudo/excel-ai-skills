@@ -19,8 +19,8 @@ class EnterpriseWorkbook(unittest.TestCase):
                     def formula(n,cell):
                         return next(c.find("m:f",NS).text for c in root(n).findall(".//m:c",NS) if c.get("r")==cell)
                     self.assertIn("$C$4=0",formula(1,"E6"))
-                    self.assertIn("OUTSIDE_LIMIT",formula(3,"L6"))
-                    self.assertIn('G6="Y"',formula(3,"K6"))
+                    self.assertIn("خارج حد مقایسه" if lang=="fa" else "OUTSIDE_LIMIT",formula(3,"L6"))
+                    self.assertIn('G6="بله"' if lang=="fa" else 'G6="Y"',formula(3,"K6"))
                     self.assertIn("NA()",formula(2,"B8"))
                     self.assertEqual(len(root(3).findall(".//m:f",NS)),len(catalog())*12*5)
                 with self.assertRaises(ValueError):build(p,lang,cal,year,"test","IRR")
