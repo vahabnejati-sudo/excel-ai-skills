@@ -66,7 +66,7 @@ def build(output,lang,calendar,year,scope,unit,capacity=500):
         data.conditional_format(5,19,4+capacity,19,{"type":"formula","criteria":"=AND(ISNUMBER(T6),T6<0)","format":fail})
         rep.set_column("A:A",40 if lang=="bilingual" else 34);rep.set_column("B:D",15);rep.set_column("E:K",12);rep.set_zoom(90)
         rep.merge_range("A1:K1",tr("Capacity and loss dashboard","داشبورد ظرفیت و پرت"),title);rep.set_row(0,34)
-        rep.merge_range("A2:K2",f"{scope} | {unit} | {year} | {calendar}",note)
+        rep.merge_range("A2:K2",f"{scope_name(scope,lang)} | {unit_name(unit,lang)} | {year} | {calendar_name(calendar,lang)}",note)
         rep.write("A3",tr("0=year, 1–12=month, 13–16=quarter","۰=سال، ۱–۱۲=ماه، ۱۳–۱۶=فصل"),hdr);rep.set_row(2,35)
         rep.write_number("B3",0,inp);rep.data_validation("B3",{"validate":"integer","criteria":"between","minimum":0,"maximum":16})
         rep.write_formula("C3",'=IFERROR(IF(AND(ISNUMBER(B3),B3=INT(B3),B3>=0,B3<=16),IF(B3=0,1,IF(B3<=12,B3,(B3-13)*3+1)),99),99)',num,1)
