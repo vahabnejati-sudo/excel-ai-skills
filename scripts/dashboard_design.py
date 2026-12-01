@@ -3,6 +3,8 @@
 Original worksheets and cell addresses stay intact. Dashboard formulas only read
 existing validated results, and never create substitute data or acceptance limits.
 """
+from workbook_locale import scope_name, unit_name, currency_name
+
 NUM = '#,##0.00;[Red](#,##0.00);0.00'
 INT = '#,##0'
 PCT = '0.00%'
@@ -150,7 +152,7 @@ def dashboard(workbook, lang, family, year, calendar, color, *, scope="", unit="
     body = fmt(bg_color=color["surface"], text_wrap=True, align=align)
     s.merge_range("A1:L2", tr(*titles[family]), title)
     s.set_row(0, 25); s.set_row(1, 17)
-    metadata = " | ".join(str(x) for x in (year, calendar_label, scope, unit, currency) if x)
+    metadata = " | ".join(str(x) for x in (year, calendar_label, scope_name(scope,lang), unit_name(unit,lang), currency_name(currency,lang)) if x)
     s.merge_range("A3:L3", metadata, meta); s.set_row(2, 25)
     # Existing sheets retain their exact original names and indices.
     for i, name in enumerate(links[family]):
@@ -177,17 +179,17 @@ def dashboard(workbook, lang, family, year, calendar, color, *, scope="", unit="
     s.set_row(14, 24)
     hints = {
         "production": ("Use Report to select the period and enter the approved optional target. The chart shows all months; missing observations are not zero.",
-                       "دوره و هدف اختیاری مصوب را در Report انتخاب کنید. نمودار کل سال را نشان می‌دهد؛ داده مفقود صفر نیست."),
+                       "دوره و هدف اختیاری مصوب را در شیت گزارش انتخاب کنید. نمودار کل سال را نشان می‌دهد؛ داده مفقود صفر نیست."),
         "planning": ("Select period in Report. Attainment requires matched validated records. Capacity is not finite scheduling.",
-                     "دوره را در Report انتخاب کنید. تحقق برنامه نیازمند رکورد معتبر منطبق است. ظرفیت‌سنجی جای زمان‌بندی محدود نیست."),
+                     "دوره را در شیت گزارش انتخاب کنید. تحقق برنامه نیازمند رکورد معتبر منطبق است. ظرفیت‌سنجی جای زمان‌بندی محدود نیست."),
         "quality": ("Enter expected checks and evidence in Checks; set as-of date in Report. These counts do not authorize release.",
-                    "کنترل مورد انتظار و شواهد را در Checks و تاریخ مبنا را در Report ثبت کنید. این گزارش مجوز آزادسازی نیست."),
+                    "کنترل مورد انتظار و شواهد را در شیت کنترل‌ها و تاریخ مبنا را در شیت گزارش ثبت کنید. این گزارش مجوز آزادسازی نیست."),
         "pnl": ("Select period in Report; complete every required month. Values use the declared currency and scale.",
-                "دوره را در Report انتخاب و همه ماه‌های لازم را تکمیل کنید. مبالغ با واحد پول و مقیاس اعلام‌شده‌اند."),
+                "دوره را در شیت گزارش انتخاب و همه ماه‌های لازم را تکمیل کنید. مبالغ با واحد پول و مقیاس اعلام‌شده‌اند."),
         "cost": ("Complete the blue input cells. Price and break-even are scenarios, not guaranteed outcomes. Review the separate period expenses.",
                  "سلول‌های آبی را تکمیل کنید. قیمت و سربه‌سر سناریو هستند، نه نتیجه تضمینی. هزینه جداگانه دوره را بررسی کنید."),
         "enterprise": ("Month is selected in Scorecard. Counts cover all departments, regardless of table filter. No composite compliance score. Select a KPI in Trend for its chart.",
-                       "ماه در Scorecard انتخاب می‌شود. شمارش مربوط به همه واحدهاست و به فیلتر جدول وابسته نیست. امتیاز کلی انطباق ندارد. شاخص نمودار را در Trend انتخاب کنید."),
+                       "ماه در شیت کارنامه انتخاب می‌شود. شمارش مربوط به همه واحدهاست و به فیلتر جدول وابسته نیست. امتیاز کلی انطباق ندارد. شاخص نمودار را در شیت روند انتخاب کنید."),
     }
     s.merge_range("A16:L17", tr(*hints[family]), body)
     s.set_row(15, 25); s.set_row(16, 25 if lang != "bilingual" else 34)
