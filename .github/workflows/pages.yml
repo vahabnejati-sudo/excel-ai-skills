@@ -28,6 +28,11 @@ jobs:
           node --check _site/app.js
           python scripts/audit_project.py
           python -c "import json; from pathlib import Path; p=Path('_site'); assert len(json.loads((p/'data/kpis.json').read_text())) == 158; assert all((p/f).is_file() for f in ('index.html','app.js','images/dashboard-preview.svg','sitemap.xml','robots.txt'))"
+      - name: Test responsive UI in Chromium
+        run: |
+          npm install --no-save --package-lock=false --ignore-scripts playwright@1.56.1
+          npx playwright install --with-deps chromium
+          node scripts/check_site_ui.mjs _site
       - name: Upload Pages artifact
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@v3
