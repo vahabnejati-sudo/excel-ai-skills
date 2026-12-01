@@ -39,3 +39,12 @@ jobs:
           path: |
             pnl-*.xlsx
             cost-*.xlsx
+      - run: |
+          python scripts/build_planning.py planning-fa.xlsx --lang fa --calendar jalali --year 1405 --scope "Blank demo scope" --unit kg
+          python scripts/build_planning.py planning-en.xlsx --lang en --calendar gregorian --year 2026 --scope "Blank demo scope" --unit kg
+          python scripts/build_planning.py planning-bilingual.xlsx --lang bilingual --calendar jalali --year 1405 --scope "Blank demo scope" --unit kg
+          for f in planning-*.xlsx; do python scripts/audit_xlsx.py "$f" || exit 1; done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: blank-planning-workbooks
+          path: planning-*.xlsx

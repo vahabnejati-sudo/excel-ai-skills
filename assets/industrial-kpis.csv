@@ -1,0 +1,19 @@
+id,en,fa,unit,direction,numerator,denominator
+PLAN_ATTAINMENT,Plan attainment,تحقق برنامه,%,higher,good output,frozen planned good output
+LABOR_LOAD,Labor load ratio,نسبت بار نفر,%,context,required person minutes,net available person minutes
+LABOR_GAP,Labor capacity gap,شکاف ظرفیت نفر,person-min,context,available minus required,1
+DIRECT_LABOR,Direct labor hours,نفرساعت مستقیم,h,context,direct person minutes,60
+NET_LABOR,Net person-hours,نفرساعت خالص,h,context,attendance minus exclusions,60
+AVOIDABLE_LOSS,Avoidable time loss,پرت زمانی قابل اجتناب,%,lower,avoidable person minutes,net person minutes
+UNKNOWN_TIME,Unclassified time,زمان طبقه‌بندی‌نشده,%,lower,unclassified person minutes,net person minutes
+LABOR_EFF,Labor efficiency,راندمان نیروی انسانی,%,higher,earned standard minutes,comparable direct minutes
+TAKT,Takt time,زمان تاکت,min/unit,context,net elapsed available,demand
+OEE,Overall equipment effectiveness,اثربخشی کلی تجهیزات,%,higher,availability times performance times quality,1
+AVAIL,Availability,دسترس‌پذیری,%,higher,runtime,planned production time
+PERF,Performance,عملکرد ماشین,%,higher,ideal cycle times total units,runtime
+QUALITY,Quality ratio,نسبت کیفیت,%,higher,good units,total units
+TEEP,Total effective equipment performance,اثربخشی کل زمان تقویمی,%,higher,OEE times planned time,calendar time
+MTBF,Mean time between failures,میانگین زمان بین خرابی,h,higher,operating hours,failure events
+MTTR,Mean time to repair,میانگین زمان تعمیر,h,lower,repair hours,repair events
+FPY,First pass yield,بازده عبور اول,%,higher,first pass good units,first pass processed units
+OTIF,On time in full,تحویل کامل به‌موقع,%,higher,on time in full orders,eligible due orders

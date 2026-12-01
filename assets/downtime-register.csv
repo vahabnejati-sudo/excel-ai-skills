@@ -1,0 +1,1 @@
+event_id,resource_id,order_operation_id,person_id,start_timestamp,end_timestamp,timezone,activity_code,reason_code,planned_flag,person_minutes,machine_elapsed_minutes,source_id,approved_by

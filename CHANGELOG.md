@@ -1,5 +1,11 @@
 # Changelog / تغییرات
 
+## 1.3.0
+- Bilingual industrial engineering playbook and official source registry, KPI dictionary and blank OPC/FPC, downtime and KPI registers.
+- Native XLSX capacity/actual/labor-loss reporting with calendar, editable OPC/FPC register and equipment OEE.
+- Independent Decimal planning, work measurement, labor and equipment calculations, tests and CI artifacts.
+- راهنمای مهندسی صنایع، منابع جهانی، فرهنگ شاخص، قالب اجرایی برنامه و پرت، OPC/FPC و OEE و آزمون‌ها.
+
 ## 1.2.0
 - Bilingual finance and industrial accounting playbook, source links and local-framework verification gate.
 - Native P&L actual/budget and single-boundary manufacturing cost XLSX generators with dual calendars.
