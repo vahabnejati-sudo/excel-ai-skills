@@ -256,7 +256,7 @@ def build(output,lang="fa",calendar="jalali",year=1405,capacity=2,*,design_reque
         chart.combine(line);chart.set_title({"name":l("monthly")});chart.set_y_axis({"num_format":"0%","min":0})
         chart.set_legend({"position":"bottom"});chart.show_blanks_as("gap");chart.set_size({"width":550,"height":285})
         polish_chart(chart,lang,token);report.insert_chart("E6",chart);report.freeze_panes(5,0);report.print_area("A1:J39")
-        dashboard(w,lang,"production",year,calendar,token)
+        dashboard(w,lang,"production",year,calendar,token,theme=theme)
     return Path(output)
 
 if __name__=="__main__":
