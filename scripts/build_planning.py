@@ -3,6 +3,7 @@ import argparse,json
 from pathlib import Path
 from datetime import date
 import xlsxwriter
+from dashboard_design import dashboard, report_label, polish_chart
 from build_production import calendar_rows
 ROOT=Path(__file__).resolve().parents[1]
 COLUMNS=[
@@ -22,6 +23,7 @@ def build(output,lang,calendar,year,scope,unit,capacity=500):
         def f(**kw):return w.add_format({"font_name":"Calibri" if lang=="en" else "Tahoma","font_size":11,"font_color":tok["text"],**kw})
         title=f(bg_color=tok["header"],font_color=tok["headerText"],font_size=16,bold=True)
         hdr=f(bg_color=tok["header"],font_color=tok["headerText"],bold=True,text_wrap=True,valign="vcenter")
+        metric_label=report_label(w,lang,tok)
         note=f(text_wrap=True,valign="vcenter")
         inp=f(bg_color=tok["inputFill"],font_color=tok["inputText"],num_format="#,##0.00")
         txt=f(bg_color=tok["inputFill"],font_color=tok["inputText"],num_format="@")
@@ -61,7 +63,7 @@ def build(output,lang,calendar,year,scope,unit,capacity=500):
         data.data_validation(5,2,4+capacity,14,{"validate":"decimal","criteria":">=","value":0})
         data.conditional_format(5,0,4+capacity,21,{"type":"formula","criteria":f'=OR($Q6={q(bad)},$R6={q(bad)})',"format":fail})
         data.conditional_format(5,19,4+capacity,19,{"type":"formula","criteria":"=AND(ISNUMBER(T6),T6<0)","format":fail})
-        rep.set_column("A:A",46 if lang!="bilingual" else 54);rep.set_column("B:D",22);rep.set_column("E:K",14)
+        rep.set_column("A:A",40 if lang=="bilingual" else 34);rep.set_column("B:D",15);rep.set_column("E:K",12);rep.set_zoom(90)
         rep.merge_range("A1:K1",tr("Capacity and loss dashboard","داشبورد ظرفیت و پرت"),title);rep.set_row(0,34)
         rep.merge_range("A2:K2",f"{scope} | {unit} | {year} | {calendar}",note)
         rep.write("A3",tr("0=year, 1–12=month, 13–16=quarter","۰=سال، ۱–۱۲=ماه، ۱۳–۱۶=فصل"),hdr);rep.set_row(2,35)
@@ -76,7 +78,7 @@ def build(output,lang,calendar,year,scope,unit,capacity=500):
         def sums(col,status,month=None):return f"SUMIFS({ref(col)},{criteria(status,month)})"
         def counts(status,month=None):return f"COUNTIFS({criteria(status,month)})"
         def write(r,en,fa,formula,format=num,cache=""):
-            rep.write(f"A{r}",tr(en,fa),hdr);rep.set_row(r-1,29 if lang!="bilingual" else 38);rep.write_formula(f"B{r}","="+formula,format,cache)
+            rep.write(f"A{r}",tr(en,fa),metric_label);rep.set_row(r-1,23 if lang!="bilingual" else 34);rep.write_formula(f"B{r}","="+formula,format,cache)
         write(6,"Invalid plan rows (all dates)","برنامه نامعتبر (کل)",f'COUNTIF({ref(16)},{q(bad)})',num,0)
         write(7,"Invalid actual rows (all dates)","عملکرد نامعتبر (کل)",f'COUNTIF({ref(17)},{q(bad)})',num,0)
         write(8,"Valid plans","برنامه معتبر",counts(16),num,0);write(9,"Valid actuals","عملکرد معتبر",counts(17),num,0)
@@ -103,7 +105,7 @@ def build(output,lang,calendar,year,scope,unit,capacity=500):
         chart=w.add_chart({"type":"column"})
         for c,name,color in (("F",tr("Planned","برنامه"),tok["mutedText"]),("G",tr("Actual","واقعی"),tok["actual"])):
             chart.add_series({"name":name,"categories":"=Report!$E$37:$E$48","values":"=Report!$"+c+"$37:$"+c+"$48","fill":{"color":color},"border":{"none":True}})
-        chart.set_title({"name":tr("Annual plan vs actual","برنامه و عملکرد سال")});chart.set_y_axis({"min":0});chart.set_legend({"position":"bottom"});chart.set_size({"width":600,"height":330});rep.insert_chart("E6",chart)
+        chart.set_title({"name":tr("Annual plan vs actual","برنامه و عملکرد سال")});chart.set_y_axis({"min":0});chart.set_legend({"position":"bottom"});chart.set_size({"width":600,"height":330});polish_chart(chart,lang,tok);rep.insert_chart("E6",chart)
         rep.freeze_panes(4,0);rep.print_area("A1:K48")
         opc.merge_range("A1:K1",tr("Editable OPC / FPC register","جدول قابل ویرایش OPC / FPC"),title);opc.set_row(0,34)
         opc.merge_range("A2:K3",tr("O=operation, I=inspection, T=transport, D=delay, S=storage. OPC uses O/I; FPC all five. Parallel paths require network analysis.","O عملیات، I بازرسی، T حمل، D تأخیر، S انبارش. OPC فقط O/I و FPC هر پنج نوع. مسیر موازی نیازمند تحلیل شبکه."),note);opc.set_row(1,28);opc.set_row(2,28)
@@ -138,6 +140,7 @@ def build(output,lang,calendar,year,scope,unit,capacity=500):
         eq.data_validation(5,1,4+n,5,{"validate":"decimal","criteria":">=","value":0})
         eq.conditional_format(5,0,4+n,10,{"type":"formula","criteria":f'=$G6={q(bad)}',"format":fail})
         eq.conditional_format(5,8,4+n,8,{"type":"formula","criteria":"=AND(ISNUMBER(I6),I6>1)","format":fail})
+        dashboard(w,lang,"planning",year,calendar,tok,scope=scope,unit=unit)
     return Path(output)
 if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)

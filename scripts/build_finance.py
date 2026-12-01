@@ -3,6 +3,7 @@ import argparse
 import json
 from pathlib import Path
 import xlsxwriter
+from dashboard_design import dashboard, report_label, polish_chart
 from finance_math import PNL_FIELDS
 from build_production import calendar_rows
 from datetime import date
@@ -29,6 +30,7 @@ def build(output,kind,lang,calendar,year,currency):
             return w.add_format({"font_name":"Calibri" if lang=="en" else "Tahoma","font_size":11,"font_color":tok["text"],**kw})
         title=fmt(bg_color=tok["header"],font_color=tok["headerText"],bold=True,font_size=16,valign="vcenter")
         hdr=fmt(bg_color=tok["header"],font_color=tok["headerText"],bold=True,text_wrap=True,valign="vcenter")
+        metric_label=report_label(w,lang,tok)
         txt=fmt(text_wrap=True,valign="vcenter")
         inp=fmt(locked=False,bg_color=tok["inputFill"],font_color=tok["inputText"],num_format="#,##0.00;[Red](#,##0.00);0.00")
         input_text=fmt(locked=False,bg_color=tok["inputFill"],font_color=tok["inputText"],num_format="@")
@@ -75,7 +77,7 @@ def build(output,kind,lang,calendar,year,currency):
                 data.write_formula(r,12,f'=IFERROR(IF(COUNTA(C{x}:L{x})=0,"",IF({ok},{q(valid)},{q(invalid)})),{q(invalid)})',txt,"")
                 data.write_formula(r,13,f'=IF(M{x}={q(valid)},C{x}-D{x}-E{x}-F{x}-G{x}-H{x}+I{x}-J{x}+K{x}-L{x},"")',money,"")
             data.conditional_format("A6:N29",{"type":"formula","criteria":f'=$M6={q(invalid)}',"format":bad})
-            report.set_column("A:A",43 if lang=="bilingual" else 35);report.set_column("B:D",22);report.set_column("E:K",15)
+            report.set_column("A:A",38 if lang=="bilingual" else 32);report.set_column("B:D",18);report.set_column("E:K",12);report.set_zoom(90)
             report.write("A3",tr("Period 0=year, 1–12=month, 13–16=quarter","دوره ۰=سال، ۱–۱۲=ماه، ۱۳–۱۶=فصل"),hdr);report.set_row(2,45)
             report.write_number("B3",0,inp);report.data_validation("B3",{"validate":"integer","criteria":"between","minimum":0,"maximum":16})
             report.write_formula("C3",'=IFERROR(IF(AND(ISNUMBER(B3),B3=INT(B3),B3>=0,B3<=16),IF(B3=0,1,IF(B3<=12,B3,(B3-13)*3+1)),99),99)',None,1)
@@ -89,7 +91,7 @@ def build(output,kind,lang,calendar,year,currency):
             pos={k:9+i for i,k in enumerate(order)}
             from xlsxwriter.utility import xl_col_to_name
             for k in order:
-                r=pos[k];report.write(f"A{r}",label(k),hdr if k not in PNL_FIELDS else txt)
+                r=pos[k];report.write(f"A{r}",label(k),metric_label if k not in PNL_FIELDS else txt)
                 for j,c in enumerate(("B","C")):
                     ready=f'AND($B$4>0,$B${5+j}=$B$4)'
                     if k in PNL_FIELDS:
@@ -111,7 +113,7 @@ def build(output,kind,lang,calendar,year,currency):
             chart=w.add_chart({"type":"column"})
             for c,name,color in (("B",actual,tok["actual"]),("C",budget,tok["mutedText"])):
                 chart.add_series({"name":name,"categories":"=Report!$A$29:$A$40","values":f'=Report!${c}$29:${c}$40',"fill":{"color":color},"border":{"none":True}})
-            chart.set_title({"name":tr("Monthly net profit / loss","سود و زیان خالص ماهانه")});chart.set_legend({"position":"bottom"});chart.set_size({"width":600,"height":340});report.insert_chart("E8",chart);report.freeze_panes(8,0);report.print_area("A1:K40")
+            chart.set_title({"name":tr("Monthly net profit / loss","سود و زیان خالص ماهانه")});chart.set_legend({"position":"bottom"});chart.set_size({"width":600,"height":340});polish_chart(chart,lang,tok);report.insert_chart("E8",chart);report.freeze_panes(8,0);report.print_area("A1:K40")
         else:
             header(report,tr("Manufacturing cost and pricing","بهای تمام‌شده تولید و قیمت‌گذاری"),5)
             header(data,tr("Single job or process boundary","ورودی یک سفارش یا مرز فرآیند"),3)
@@ -125,7 +127,7 @@ def build(output,kind,lang,calendar,year,currency):
             for r,name in extras:
                 data.write(f"A{r}",name,txt);data.set_row(r-1,31);data.write_blank(f"B{r}",None,input_text if r in (18,19) else pct_in if r==20 else inp)
                 if r not in (18,19):data.data_validation(f"B{r}",{"validate":"decimal","criteria":"between","minimum":0,"maximum":1} if r==20 else {"validate":"decimal","criteria":">=","value":0})
-            report.set_column("A:A",54);report.set_column("B:B",27);report.set_column("C:F",24)
+            report.set_column("A:A",40);report.set_column("B:B",23);report.set_column("C:F",17);report.set_zoom(90)
             report.merge_range("A3:F4",tr("Review normal capacity allocation and cost flow before use. Optional analyses remain blank until inputs are complete. No statutory statement or tax calculation.","تسهیم ظرفیت نرمال و گردش هزینه را بررسی کنید. محاسبات اختیاری تا تکمیل ورودی خالی می‌مانند. صورت مالی رسمی یا محاسبه مالیات نیست."),txt)
             ready='AND(COUNT(Inputs!B6:B16)=11,MIN(Inputs!B6:B16)>=0,ISTEXT(Inputs!B18),LEN(TRIM(Inputs!B18))>0,ISTEXT(Inputs!B19),LEN(TRIM(Inputs!B19))>0,SUM(Inputs!B6:B11)>=SUM(Inputs!B12:B13))'
             report.write("A6",tr("Input check","کنترل ورودی"),hdr);report.write_formula("B6",f'=IFERROR(IF({ready},1,0),0)',None,0)
@@ -142,11 +144,12 @@ def build(output,kind,lang,calendar,year,currency):
                 (18,tr("Material usage variance (+ unfavorable)","انحراف مصرف مواد (+ نامطلوب)"),'IF(AND(COUNT(Inputs!B29:B32)=4,MIN(Inputs!B29:B32)>=0),Inputs!B32*(Inputs!B29-Inputs!B31),"")'),
                 (19,tr("Total material cost variance","انحراف کل هزینه مواد"),'IF(COUNT(B17:B18)=2,B17+B18,"")')]
             for r,name,f in results:
-                report.write(f"A{r}",name,hdr);report.set_row(r-1,36);report.write_formula(f"B{r}",f'=IFERROR({f},"")',money,"")
+                report.write(f"A{r}",name,metric_label);report.set_row(r-1,26 if lang!="bilingual" else 36);report.write_formula(f"B{r}",f'=IFERROR({f},"")',money,"")
             report.merge_range("A21:F22",tr("COGS bridge only for the same reconciled product/period inventory scope. Cost-plus pricing is a scenario, not a guaranteed profit. Round break-even up for discrete units.","پل بهای فروش‌رفته فقط برای موجودی تطبیق‌شده همان محصول/دوره. قیمت‌گذاری سناریو است نه تضمین سود. سربه‌سر واحد گسسته رو به بالا گرد شود."),txt)
             data.freeze_panes(5,0);report.freeze_panes(6,0);report.print_area("A1:F22")
         data.protect()
         report.protect()
+        dashboard(w,lang,kind,year,calendar,tok,currency=currency)
     return Path(output)
 if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)

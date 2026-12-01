@@ -3,6 +3,7 @@ import argparse,json
 from datetime import date
 from pathlib import Path
 import xlsxwriter
+from dashboard_design import dashboard, report_label, polish_chart
 from build_production import calendar_rows
 ROOT=Path(__file__).resolve().parents[1]
 
@@ -20,6 +21,7 @@ def build(output,lang,calendar,year,capacity=500):
         def f(**kw):return w.add_format({"font_name":"Calibri" if lang=="en" else "Tahoma","font_size":11,"font_color":t["text"],**kw})
         title=f(bg_color=t["header"],font_color=t["headerText"],font_size=16,bold=True,valign="vcenter")
         hdr=f(bg_color=t["header"],font_color=t["headerText"],bold=True,text_wrap=True,valign="vcenter")
+        metric_label=report_label(w,lang,t)
         note=f(text_wrap=True,valign="vcenter")
         txt=f(bg_color=t["inputFill"],font_color=t["inputText"],num_format="@",locked=False)
         num=f(num_format="#,##0");pct=f(num_format="0.00%");df=f(num_format="yyyy-mm-dd")
@@ -77,7 +79,7 @@ def build(output,lang,calendar,year,capacity=500):
         ca.data_validation(5,9,4+capacity,9,{"validate":"list","source":["OPEN","CLOSED"]})
         ca.conditional_format(5,0,4+capacity,11,{"type":"formula","criteria":'=OR($L6="INVALID",$L6="UNVERIFIED")',"format":red})
         ca.protect()
-        rep.set_column("A:A",52 if lang=="bilingual" else 43);rep.set_column("B:B",23);rep.set_column("C:H",15)
+        rep.set_column("A:A",40 if lang=="bilingual" else 34);rep.set_column("B:B",18);rep.set_column("C:H",13);rep.set_zoom(90)
         rep.merge_range("A1:H1",tr("Quality management dashboard","داشبورد مدیریت کیفیت"),title);rep.set_row(0,34)
         rep.merge_range("A2:H2",tr("Reporting year / calendar","سال گزارش / تقویم")+f": {year} | {calendar}",note)
         rep.write("A3",tr("As-of date (text from Calendar)","تاریخ مبنا (متن تقویم)"),hdr);rep.write_blank("B3",None,txt)
@@ -86,7 +88,7 @@ def build(output,lang,calendar,year,capacity=500):
         def qr(j):return f"tblQC[{labels[j]}]"
         def cr(j):return f"tblCAPA[{cl[j]}]"
         def write(r,en,fa,formula,fmt=num,cache=""):
-            rep.write(f"A{r}",tr(en,fa),hdr);rep.set_row(r-1,32 if lang!="bilingual" else 43);rep.write_formula(f"B{r}","="+formula,fmt,cache)
+            rep.write(f"A{r}",tr(en,fa),metric_label);rep.set_row(r-1,24 if lang!="bilingual" else 36);rep.write_formula(f"B{r}","="+formula,fmt,cache)
         for r,en,fa,code in [(6,"Passed checks","کنترل قبول","PASS"),(7,"Failed checks","کنترل رد","FAIL"),(8,"Unverified checks","کنترل تأییدنشده","UNVERIFIED"),(9,"Invalid input rows","ردیف ورودی نامعتبر","INVALID")]:
             write(r,en,fa,f'COUNTIF({qr(10)},"{code}")',num,0)
         write(10,"Expected entered checks (valid metadata)","کنترل مورد انتظار ثبت‌شده",'SUM(B6:B8)',num,0)
@@ -107,8 +109,9 @@ def build(output,lang,calendar,year,capacity=500):
         rep.conditional_format("B13",{"type":"cell","criteria":">","value":0,"format":red})
         chart=w.add_chart({"type":"column"})
         chart.add_series({"name":tr("Checks","کنترل‌ها"),"categories":"=Report!$A$6:$A$9","values":"=Report!$B$6:$B$9","points":[{"fill":{"color":c}} for c in (t["success"],t["danger"],t["warning"],t["mutedText"])]})
-        chart.set_title({"name":tr("Entered check outcomes","نتایج کنترل‌های ثبت‌شده")});chart.set_legend({"none":True});chart.set_y_axis({"min":0,"major_unit":1});chart.set_size({"width":530,"height":315});rep.insert_chart("C6",chart)
+        chart.set_title({"name":tr("Entered check outcomes","نتایج کنترل‌های ثبت‌شده")});chart.set_legend({"none":True});chart.set_y_axis({"min":0,"num_format":"0"});chart.set_size({"width":530,"height":315});polish_chart(chart,lang,t);rep.insert_chart("C6",chart)
         rep.freeze_panes(5,0);rep.print_area("A1:H22");rep.protect()
+        dashboard(w,lang,"quality",year,calendar,t)
     return Path(output)
 if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__);p.add_argument("output",type=Path);p.add_argument("--lang",choices=("fa","en","bilingual"),default="fa");p.add_argument("--calendar",choices=("jalali","gregorian"),default="jalali");p.add_argument("--year",type=int,required=True);p.add_argument("--capacity",type=int,default=500)
