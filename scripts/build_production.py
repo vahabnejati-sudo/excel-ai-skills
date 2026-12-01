@@ -16,6 +16,7 @@ from workbook_locale import translate_formula
 from workbook_locale import LocalizedWorkbook, calendar_name, currency_name, unit_name, scope_name, persian_terms
 from dashboard_design import dashboard, report_label, polish_chart
 from theme_engine import resolve as resolve_theme
+from format_engine import NativeStyles, fit_column, fit_row
 
 ROOT=Path(__file__).resolve().parents[1]
 LABELS={
@@ -71,10 +72,12 @@ def build(output,lang="fa",calendar="jalali",year=1405,capacity=2,*,design_reque
     if not 365<=len(rows)<=366: raise ValueError("calendar range incomplete")
     l=lambda k:label(k,lang)
     token=json.loads((ROOT/"assets/design-tokens.json").read_text(encoding="utf-8"))["color"]
+    theme=None
     if design_request is not None:
         request={"archetype":"production","locale":lang,**design_request}
         if request["locale"]!=lang:raise ValueError("Design locale must match workbook language")
-        token=resolve_theme(request)["color"]
+        theme=resolve_theme(request)
+        token=theme["color"]
     with LocalizedWorkbook(str(output),{"strings_to_formulas":False,"strings_to_urls":False},lang=lang,family="production") as w:
         w.set_calc_mode("auto")
         report=w.add_worksheet("Report"); data=w.add_worksheet("Data"); cal=w.add_worksheet("Calendar")
@@ -94,6 +97,15 @@ def build(output,lang="fa",calendar="jalali",year=1405,capacity=2,*,design_reque
         targetfmt=fmt(bg_color=token["inputFill"],font_color=token["inputText"],num_format="0.00%")
         failfmt=fmt(bg_color=token["dangerFill"],font_color=token["danger"])
         passfmt=fmt(bg_color=token["successFill"],font_color=token["success"])
+        styles=NativeStyles(w,theme) if theme is not None else None
+        if styles is not None:
+            title=styles.get("title");header=styles.get("header")
+            metric_label=styles.get("label");note=styles.get("note")
+            inp=styles.get("input","mass");txt=styles.get("input","text")
+            num=styles.get("calculated","mass");pct=styles.get("calculated","percent")
+            datefmt=styles.get("calculated","date");integer=styles.get("calculated","integer")
+            periodfmt=styles.get("input","integer");targetfmt=styles.get("input","percent")
+            failfmt=styles.get("danger");passfmt=styles.get("success")
         for sheet in (report,data,cal):
             if lang!="en": sheet.right_to_left()
             sheet.hide_gridlines(2);sheet.set_zoom(100)
@@ -149,15 +161,27 @@ def build(output,lang="fa",calendar="jalali",year=1405,capacity=2,*,design_reque
             "balance":f'=IF({rowref("status")}={q(ok)},{balance},"")',
             "absbalance":f'=IF(ISNUMBER({rowref("balance")}),ABS({rowref("balance")}),"")',
         }
-        column_formats=[txt,txt,inp,inp,inp,inp,inp,inp,inp,datefmt,integer,None,num,num]
+        column_formats=[txt,txt,inp,inp,inp,inp,inp,inp,inp,datefmt,integer,styles.get("calculated") if styles else None,num,num]
         specs=[]
+        fits=[]
         for i,k in enumerate(cols):
-            data.set_column(i,i,24 if k in ("id","date","status","absbalance") else (20 if lang=="bilingual" else 15),column_formats[i])
+            width=24 if k in ("id","date","status","absbalance") else (20 if lang=="bilingual" else 15)
+            if styles:
+                kind="identifier" if k=="id" else "date" if k in ("date","native") else "status" if k=="status" else "integer" if k=="month" else "number"
+                samples=["1405/12/29"] if kind=="date" else [ok,bad] if kind=="status" else []
+                fit=fit_column(names[i],samples,kind=kind,density=styles.density,
+                               font_pt=styles.body_pt,header_pt=styles.header_pt)
+                fits.append(fit)
+                width=fit.width
+            data.set_column(i,i,width,column_formats[i])
             spec={"header":names[i],"header_format":header}
             if column_formats[i] is not None:spec["format"]=column_formats[i]
             if k in formulas:spec["formula"]=translate_formula(formulas[k],lang,"production")
             specs.append(spec)
-        data.add_table(4,0,4+capacity,13,{"name":"tblProduction","style":"Table Style Medium 2","columns":specs})
+        if styles:
+            data.set_row(4,max(f.header_height for f in fits))
+            data.set_default_row(20 if styles.density=="compact" else 24)
+        data.add_table(4,0,4+capacity,13,{"name":"tblProduction","style":None if styles else "Table Style Medium 2","columns":specs})
         data.freeze_panes(5,2);data.repeat_rows(4)
         # Explicit initial formula caches: missing results display as blank, not zero.
         for r in range(5,5+capacity):
@@ -199,6 +223,15 @@ def build(output,lang="fa",calendar="jalali",year=1405,capacity=2,*,design_reque
         report.write("A19",l("targetstatus"),metric_label)
         report.write_formula("B19",f'=IF(AND(B7=0,ISNUMBER(B5),B5>=0,B5<=1,ISNUMBER(B15)),IF(B15<=B5,{q(l("within"))},{q(l("above"))}),{q(l("unknown"))})',note,l("unknown"))
         report.set_row(18,44)
+        if styles:
+            label_width=38 if lang=="bilingual" else 32
+            for row,k in [(7,"allbad"),(8,"accepted"),(9,"input"),(10,"good"),(11,"waste"),
+                          (12,"labor"),(13,"balance"),(14,"absbalance"),(15,"rate"),
+                          (16,"yield"),(17,"productivity"),(18,"minutes")]:
+                height,_=fit_row([l(k)],[label_width],font_pt=styles.body_pt,density=styles.density)
+                report.set_row(row-1,height)
+            height,_=fit_row([l("target")],[label_width],font_pt=styles.body_pt,density=styles.density)
+            report.set_row(4,height)
         report.conditional_format("B19",{"type":"formula","criteria":f'=B19={q(l("above"))}',"format":failfmt})
         report.conditional_format("B19",{"type":"formula","criteria":f'=B19={q(l("within"))}',"format":passfmt})
         report.merge_range("A21:J22",l("warning"),note);report.merge_range("A23:J24",l("no_target")+" "+l("note"),note)
