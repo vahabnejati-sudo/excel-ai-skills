@@ -121,8 +121,8 @@ def build(output,lang="fa",calendar="jalali",year=1405,capacity=1):
         # Native calculated columns, not a fixed set of independent cell formulas.
         # The same structured references apply to every added Excel Table row.
         def ref(k):return f"tblProduction[{names[cols.index(k)]}]"
-        def rowref(k):return f"[@[{names[cols.index(k)]}]]"
-        def rowrange(first,last):return f"[@[{names[cols.index(first)]}]:[{names[cols.index(last)]}]]"
+        def rowref(k):return f"[[#This Row],[{names[cols.index(k)]}]]"
+        def rowrange(first,last):return f"[[#This Row],[{names[cols.index(first)]}]:[{names[cols.index(last)]}]]"
         ok=l("ok");bad=l("bad")
         def q(s):return '"'+s.replace('"','""')+'"'
         rawdate=rowref("date");ident=rowref("id")
