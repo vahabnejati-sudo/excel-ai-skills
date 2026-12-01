@@ -3,12 +3,13 @@ import argparse,json
 from pathlib import Path
 from datetime import date
 import xlsxwriter
+from workbook_locale import LocalizedWorkbook, calendar_name, currency_name, unit_name, scope_name, persian_terms
 from dashboard_design import dashboard, report_label, polish_chart
 from build_production import calendar_rows
 ROOT=Path(__file__).resolve().parents[1]
 COLUMNS=[
 ("Record ID","شناسه رکورد"),("Date text","تاریخ متنی"),("Plan good qty","مقدار سالم برنامه"),("Standard person-min/unit","نفردقیقه استاندارد بر واحد"),("Setup person-min","نفردقیقه آماده‌سازی"),("Available person-min","نفردقیقه ظرفیت"),
-("Actual good qty","مقدار سالم واقعی"),("External input kg","ورودی خارجی kg"),("Waste kg","ضایعات kg"),("Attendance person-min","نفردقیقه حضور"),("Exclusions person-min","نفردقیقه استثنا"),("Direct person-min","نفردقیقه مستقیم"),("Necessary support person-min","نفردقیقه پشتیبانی ضروری"),("Avoidable loss person-min","نفردقیقه پرت قابل اجتناب"),("Unclassified person-min","نفردقیقه نامشخص"),("Month","ماه"),("Plan status","وضعیت برنامه"),("Actual status","وضعیت عملکرد"),("Required person-min","نفردقیقه لازم"),("Capacity gap person-min","شکاف ظرفیت"),("Net person-min","نفردقیقه خالص"),("Earned person-min","نفردقیقه کسب‌شده")]
+("Actual good qty","مقدار سالم واقعی"),("External input kg","ورودی خارجی کیلوگرم"),("Waste kg","ضایعات کیلوگرم"),("Attendance person-min","نفردقیقه حضور"),("Exclusions person-min","نفردقیقه استثنا"),("Direct person-min","نفردقیقه مستقیم"),("Necessary support person-min","نفردقیقه پشتیبانی ضروری"),("Avoidable loss person-min","نفردقیقه پرت قابل اجتناب"),("Unclassified person-min","نفردقیقه نامشخص"),("Month","ماه"),("Plan status","وضعیت برنامه"),("Actual status","وضعیت عملکرد"),("Required person-min","نفردقیقه لازم"),("Capacity gap person-min","شکاف ظرفیت"),("Net person-min","نفردقیقه خالص"),("Earned person-min","نفردقیقه کسب‌شده")]
 def build(output,lang,calendar,year,scope,unit,capacity=500):
     if lang not in ("fa","en","bilingual") or calendar not in ("jalali","gregorian") or not 1<=capacity<=10000:raise ValueError("locale/calendar/capacity")
     if not scope.strip() or not unit.strip() or len(scope)>100 or len(unit)>32:raise ValueError("declare one homogeneous scope and output unit")
@@ -17,7 +18,7 @@ def build(output,lang,calendar,year,scope,unit,capacity=500):
     def q(s):return '"'+s.replace('"','""')+'"'
     names=[tr(*c) for c in COLUMNS];ok=tr("Valid","معتبر");bad=tr("Invalid","نامعتبر")
     tok=json.loads((ROOT/"assets/design-tokens.json").read_text(encoding="utf-8"))["color"]
-    with xlsxwriter.Workbook(str(output),{"strings_to_formulas":False,"strings_to_urls":False}) as w:
+    with LocalizedWorkbook(str(output),{"strings_to_formulas":False,"strings_to_urls":False},lang=lang,family="planning") as w:
         w.set_calc_mode("auto")
         rep=w.add_worksheet("Report");data=w.add_worksheet("Plan");opc=w.add_worksheet("OPC_FPC");cal=w.add_worksheet("Calendar")
         def f(**kw):return w.add_format({"font_name":"Calibri" if lang=="en" else "Tahoma","font_size":11,"font_color":tok["text"],**kw})
@@ -38,7 +39,7 @@ def build(output,lang,calendar,year,scope,unit,capacity=500):
             cal.write_string(i,0,r["JalaliDate"] if calendar=="jalali" else r["GregorianDate"]);cal.write_datetime(i,1,gd,df);cal.write_number(i,2,m)
         keys="Calendar!$A$2:$A$"+str(len(rows)+1);ms="Calendar!$C$2:$C$"+str(len(rows)+1)
         data.merge_range("A1:V1",tr("Plan and execution","ثبت برنامه و عملکرد"),title);data.set_row(0,32)
-        data.merge_range("A2:V2",f"{scope} | {unit} | {year} | {calendar}",note)
+        data.merge_range("A2:V2",f"{scope_name(scope,lang)} | {unit_name(unit,lang)} | {year} | {calendar_name(calendar,lang)}",note)
         data.merge_range("A3:V3",tr("One unique, non-overlapping resource allocation per row. Same scope and unit. Enter plan or actual independently, explicit zeros and date text from Calendar.","هر ردیف تخصیص یکتای بدون هم‌پوشانی؛ دامنه و واحد ثابت. برنامه یا واقعی مستقل، صفر صریح و تاریخ متنی تقویم."),note);data.set_row(2,32)
         data.merge_range("A4:V4",tr("Standard excludes setup; attendance equals five time categories. Waste and external input in kg. Do not overwrite formulas.","استاندارد بدون آماده‌سازی؛ حضور برابر پنج طبقه زمان. ضایعات و ورودی خارجی به کیلو. فرمول‌ها را بازنویسی نکنید."),note);data.set_row(3,32)
         data.add_table(4,0,4+capacity,21,{"name":"tblPlan","style":"Table Style Medium 2","columns":[{"header":n,"header_format":hdr} for n in names]})
@@ -84,7 +85,7 @@ def build(output,lang,calendar,year,scope,unit,capacity=500):
         write(8,"Valid plans","برنامه معتبر",counts(16),num,0);write(9,"Valid actuals","عملکرد معتبر",counts(17),num,0)
         both=criteria(16)+f',{ref(17)},{q(ok)}'
         write(10,"Matched plan and actual","رکورد منطبق",f"COUNTIFS({both})",num,0)
-        for r,en,fa,col,st,div in [(11,"Plan good qty","مقدار سالم برنامه",2,16,1),(12,"Actual good qty","مقدار سالم واقعی",6,17,1),(14,"Required hours","نفرساعت لازم",18,16,60),(15,"Available hours","نفرساعت ظرفیت",5,16,60),(19,"Attendance hours","نفرساعت حضور",9,17,60),(20,"Net hours","نفرساعت خالص",20,17,60),(21,"Direct hours","نفرساعت مستقیم",11,17,60),(22,"Necessary support hours","نفرساعت پشتیبانی ضروری",12,17,60),(23,"Avoidable lost hours","نفرساعت پرت قابل اجتناب",13,17,60),(24,"Unclassified hours","نفرساعت نامشخص",14,17,60),(27,"External input kg","ورودی خارجی kg",7,17,1),(28,"Waste kg","ضایعات kg",8,17,1)]:
+        for r,en,fa,col,st,div in [(11,"Plan good qty","مقدار سالم برنامه",2,16,1),(12,"Actual good qty","مقدار سالم واقعی",6,17,1),(14,"Required hours","نفرساعت لازم",18,16,60),(15,"Available hours","نفرساعت ظرفیت",5,16,60),(19,"Attendance hours","نفرساعت حضور",9,17,60),(20,"Net hours","نفرساعت خالص",20,17,60),(21,"Direct hours","نفرساعت مستقیم",11,17,60),(22,"Necessary support hours","نفرساعت پشتیبانی ضروری",12,17,60),(23,"Avoidable lost hours","نفرساعت پرت قابل اجتناب",13,17,60),(24,"Unclassified hours","نفرساعت نامشخص",14,17,60),(27,"External input kg","ورودی خارجی کیلوگرم",7,17,1),(28,"Waste kg","ضایعات کیلوگرم",8,17,1)]:
             write(r,en,fa,f'IF({counts(st)}>0,{sums(col,st)}/{div},"")')
         write(13,"Plan attainment (matched)","تحقق برنامه (منطبق)",'IF(AND(B6=0,B7=0,B10>0,B8=B10,B9=B10,ISNUMBER(B11),B11>0),B12/B11,"")',pct)
         write(16,"Capacity gap hours","شکاف ظرفیت نفرساعت",'IF(COUNT(B14:B15)=2,B15-B14,"")')
@@ -107,23 +108,24 @@ def build(output,lang,calendar,year,scope,unit,capacity=500):
             chart.add_series({"name":name,"categories":"=Report!$E$37:$E$48","values":"=Report!$"+c+"$37:$"+c+"$48","fill":{"color":color},"border":{"none":True}})
         chart.set_title({"name":tr("Annual plan vs actual","برنامه و عملکرد سال")});chart.set_y_axis({"min":0});chart.set_legend({"position":"bottom"});chart.set_size({"width":600,"height":330});polish_chart(chart,lang,tok);rep.insert_chart("E6",chart)
         rep.freeze_panes(4,0);rep.print_area("A1:K48")
-        opc.merge_range("A1:K1",tr("Editable OPC / FPC register","جدول قابل ویرایش OPC / FPC"),title);opc.set_row(0,34)
-        opc.merge_range("A2:K3",tr("O=operation, I=inspection, T=transport, D=delay, S=storage. OPC uses O/I; FPC all five. Parallel paths require network analysis.","O عملیات، I بازرسی، T حمل، D تأخیر، S انبارش. OPC فقط O/I و FPC هر پنج نوع. مسیر موازی نیازمند تحلیل شبکه."),note);opc.set_row(1,28);opc.set_row(2,28)
+        opc.merge_range("A1:K1",tr("Editable OPC / FPC register","جدول قابل ویرایش نمودار عملیات و جریان فرآیند"),title);opc.set_row(0,34)
+        opc.merge_range("A2:K3",tr("O=operation, I=inspection, T=transport, D=delay, S=storage. OPC uses O/I; FPC all five. Parallel paths require network analysis.","عملیات، بازرسی، حمل، تأخیر و انبارش. نمودار عملیات فقط دو نوع اول و نمودار جریان هر پنج نوع را دارد. مسیر موازی نیازمند تحلیل شبکه."),note);opc.set_row(1,28);opc.set_row(2,28)
         oc=[tr(*a) for a in [("Step ID","شناسه گام"),("Predecessors","پیش‌نیازها"),("Type","کد نوع"),("Symbol","علامت"),("Description","شرح"),("Resource","منبع"),("Standard elapsed min","زمان استاندارد سپری‌شده"),("Actual elapsed min","زمان واقعی سپری‌شده"),("Person-min","نفردقیقه"),("Distance m","فاصله متر"),("Required control / evidence","کنترل ضروری / شاهد")]]
         n=min(capacity,500)
         opc.add_table(4,0,4+n,10,{"name":"tblProcess","style":"Table Style Medium 2","columns":[{"header":a,"header_format":hdr} for a in oc]})
         opc.set_column("A:D",19);opc.set_column("E:F",30);opc.set_column("G:J",20);opc.set_column("K:K",40);opc.set_row(4,44);opc.freeze_panes(5,0)
+        delay_symbol="◗" if lang=="fa" else "D"
         for r in range(5,5+n):
             x=r+1
             for j in (0,1,2,4,5,10):opc.write_blank(r,j,None,txt)
             for j in (6,7,8,9):opc.write_blank(r,j,None,inp)
-            opc.write_formula(r,3,f'=IF(C{x}="O","○",IF(C{x}="I","□",IF(C{x}="T","→",IF(C{x}="D","D",IF(C{x}="S","▽","")))))',None,"")
+            opc.write_formula(r,3,f'=IF(C{x}="O","○",IF(C{x}="I","□",IF(C{x}="T","→",IF(C{x}="D","{delay_symbol}",IF(C{x}="S","▽","")))))',None,"")
         opc.data_validation(5,2,4+n,2,{"validate":"list","source":["O","I","T","D","S"]})
         opc.data_validation(5,6,4+n,9,{"validate":"decimal","criteria":">=","value":0})
         eq=w.add_worksheet("Equipment")
         if lang!="en":eq.right_to_left()
         eq.hide_gridlines(2);eq.set_landscape();eq.set_paper(9);eq.fit_to_pages(1,0)
-        eq.merge_range("A1:K1",tr("Equipment OEE calculation","محاسبه OEE تجهیزات"),title);eq.set_row(0,34)
+        eq.merge_range("A1:K1",tr("Equipment OEE calculation","محاسبه اثربخشی کلی تجهیزات"),title);eq.set_row(0,34)
         eq.merge_range("A2:K3",tr("One machine and one time basis per row; approved ideal cycle. OEE undefined if a denominator is zero. Do not average row percentages; performance above 100% requires review.","هر ردیف یک ماشین و مبنای زمانی، چرخه ایده‌آل مصوب. مخرج صفر نامشخص؛ میانگین درصد ردیف ممنوع. عملکرد بالای ۱۰۰٪ بررسی شود."),note);eq.set_row(1,30);eq.set_row(2,30)
         eqcols=[tr(*a) for a in [("Equipment/period ID","شناسه ماشین/دوره"),("Planned min","دقیقه برنامه"),("Run min","دقیقه کارکرد"),("Total units","تعداد کل"),("Good units","تعداد سالم"),("Ideal cycle min/unit","چرخه ایده‌آل دقیقه/واحد"),("Status","وضعیت"),("Availability","دسترس‌پذیری"),("Performance","عملکرد"),("Quality","کیفیت"),("OEE","اثربخشی کلی")]]
         eq.add_table(4,0,4+n,10,{"name":"tblEquipment","style":"Table Style Medium 2","columns":[{"header":a,"header_format":hdr} for a in eqcols]})
