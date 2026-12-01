@@ -22,8 +22,8 @@ class FinanceWorkbook(unittest.TestCase):
                             self.assertIn("SUMIFS",cells["B9"].find("m:f",NS).text)
                             self.assertIn("$B$5=$B$4",cells["B9"].find("m:f",NS).text)
                         else:
-                            self.assertIn("SUM(Inputs!B6:B11)",cells["B7"].find("m:f",NS).text)
-                            self.assertIn("Inputs!B20<1",cells["B11"].find("m:f",NS).text)
+                            self.assertIn("SUM('ورودی‌ها'!B6:B11)" if lang=="fa" else "SUM(Inputs!B6:B11)",cells["B7"].find("m:f",NS).text)
+                            self.assertIn("'ورودی‌ها'!B20<1" if lang=="fa" else "Inputs!B20<1",cells["B11"].find("m:f",NS).text)
     def test_currency_required(self):
         with tempfile.TemporaryDirectory() as d:
             with self.assertRaises(ValueError):build(Path(d)/"x.xlsx","pnl","en","gregorian",2026,"")
