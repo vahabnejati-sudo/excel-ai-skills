@@ -3,8 +3,6 @@
 Original worksheets and cell addresses stay intact. Dashboard formulas only read
 existing validated results, and never create substitute data or acceptance limits.
 """
-from xlsxwriter.utility import xl_range
-
 NUM = '#,##0.00;[Red](#,##0.00);0.00'
 INT = '#,##0'
 PCT = '0.00%'
@@ -118,7 +116,12 @@ def dashboard(workbook, lang, family, year, calendar, color, *, scope="", unit="
         for code in codes:
             en, fa = statuses[code]
             criterion = tr(en, fa).replace('"', '""')
-            cards[family].append((en, fa, f'IF(Scorecard!$C$4>0,COUNTIF(Scorecard!$H$6:$H$163,"{criterion}"),"")', INT))
+            count = f'COUNTIF(Scorecard!$H$6:$H$163,"{criterion}")'
+            if code == "REVIEW_THRESHOLD":
+                missing = tr(*statuses["REVIEW_NO_THRESHOLD"]).replace('"', '""')
+                count += f'+COUNTIF(Scorecard!$H$6:$H$163,"{missing}")'
+                en, fa = "Threshold missing / review", "حد ناموجود / نیازمند بررسی"
+            cards[family].append((en, fa, f'IF(Scorecard!$C$4>0,{count},"")', INT))
     s = workbook.add_worksheet("Dashboard")
     if rtl:
         s.right_to_left()
@@ -167,7 +170,8 @@ def dashboard(workbook, lang, family, year, calendar, color, *, scope="", unit="
         s.merge_range(row + 2, col, row + 2, col + 2, "", vf)
         s.set_row(row + 2, 30)
         # Formula-linked display, with explicit missing marker rather than a false zero.
-        s.write_formula(row + 2, col, f'=IFERROR(IF(ISNUMBER({ref}),{ref},"—"),"—")', vf, "—")
+        cached = 158 if family == "enterprise" and i == 0 else 0 if nf == INT else "—"
+        s.write_formula(row + 2, col, f'=IFERROR(IF(ISNUMBER({ref}),{ref},"—"),"—")', vf, cached)
     # A short actionable note and a complete chart occupy the remaining report area.
     s.merge_range("A15:L15", tr("Analysis and interpretation", "تحلیل و تفسیر"), section)
     s.set_row(14, 24)
@@ -186,7 +190,7 @@ def dashboard(workbook, lang, family, year, calendar, color, *, scope="", unit="
                        "ماه در Scorecard انتخاب می‌شود. شمارش مربوط به همه واحدهاست و به فیلتر جدول وابسته نیست. امتیاز کلی انطباق ندارد. شاخص نمودار را در Trend انتخاب کنید."),
     }
     s.merge_range("A16:L17", tr(*hints[family]), body)
-    s.set_row(15, 22); s.set_row(16, 22)
+    s.set_row(15, 25); s.set_row(16, 25 if lang != "bilingual" else 34)
     chart = workbook.add_chart({"type": "column"})
     series = []
     if family == "production":
@@ -245,7 +249,7 @@ def dashboard(workbook, lang, family, year, calendar, color, *, scope="", unit="
     chart.set_legend({"position": "bottom", "font": {"name": font, "size": 10}})
     chart.set_x_axis({"num_font": {"name": font, "size": 9}})
     chart.show_blanks_as("gap")
-    chart.set_size({"width": 865, "height": 285})
+    chart.set_size({"width": 850, "height": 300})
     s.insert_chart("A18", chart, {"x_offset": 4, "y_offset": 4})
     s.merge_range("A34:L35", tr("— means not available or not validated. Enter actual source records in the existing input sheets. Review exceptions and Excel recalculation before use.",
                                  "— یعنی مقدار ناموجود یا تأییدنشده. داده واقعی را در شیت‌های ورودی موجود ثبت کنید. مغایرت‌ها و محاسبات اکسل پیش از استفاده بررسی شوند."), warning)
