@@ -37,4 +37,4 @@ Status: reconstruction work in progress. This contract is an acceptance requirem
 | Compatibility | Open, recalculate, save and reopen in the supported target Excel |
 | Release | All gates passed, or explicitly mark not accepted; do not publish as final |
 
-Current pilot: production table calculated-column refactor. It retains the existing single-year reporting model and its definition of a unique completed system boundary. The other generators are legacy until individually rebuilt and accepted. No existing release is modified by this branch.
+Current pilot: production table calculated-column refactor with two initial blank rows (not a capacity limit). It retains the existing single-year reporting model and its definition of a unique completed system boundary. The other generators are legacy until individually rebuilt and accepted. No existing release is modified by this branch.
