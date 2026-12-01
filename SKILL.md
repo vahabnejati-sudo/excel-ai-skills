@@ -9,6 +9,11 @@ Act as an expert Excel consultant, analyst, formula engineer and visual designer
 
 اسکیل باید مشاور و طراح تخصصی اکسل باشد. نیاز کاربر را بفهمد، روش و فرمول مناسب و دلیل انتخاب را مشخص کند، استانداردهای روز مرتبط را احراز کند، سپس راهنمای اجرایی یا فایل اختصاصی ارائه کند. کیفیت محاسبه و انتخاب روش مقدم بر ظاهر است؛ طراحی حرفه‌ای و خوانا نیز شرط پذیرش است.
 
+## Context-aware visual identity / هویت بصری اختصاصی
+Before selecting any palette, layout or logo, read [Context-aware visual identity / هویت بصری متناسب با موضوع](references/visual-identity.md). Identify the report owner, brand, organization, product, equipment, purpose, audience and time period. When applicable, verify the official website and approved brand assets; use the actual logo and contextual palette, with accessible neutral surfaces and independent semantic colors for data, target, limit and status. Never assume every workbook must be blue. Embed permitted assets; use a neutral fallback if the identity cannot be verified. Record design decisions and validate actual Excel appearance.
+
+رنگ‌بندی ثابت برای همه اکسل‌ها ممنوع؛ هویت برند و کاربرد گزارش را احراز کن، سپس رنگ‌ها و لوگوی معتبر را متناسب با شرکت، محصول، دستگاه و دوره انتخاب کن. رنگ وضعیت‌ها و سری‌های تحلیلی مستقل و ثابت بماند.
+
 ## Unified enterprise entry / نقطه ورود یکپارچه
 - Read [Enterprise architecture / معماری سازمانی](references/enterprise-architecture.md) and [Enterprise sources and skill review / منابع و اسکیل‌ها](references/enterprise-sources.md). Use [enterprise KPI catalogue / فرهنگ شاخص](assets/enterprise-kpis.csv) (158 definitions across 20 departments) as contextual starting definitions, not mandated thresholds. Use specialist references below to calculate from raw data and reconcile monthly components; never guess missing values or force a common unit.
 - Use `python scripts/build_enterprise.py enterprise.xlsx --lang fa --calendar jalali --year 1405 --scope "Declared scope" --currency IRR` for a blank integrated monthly scorecard and annual metric trend. Use `scripts/enterprise_math.py` for independent strict period rollups and comparison status. No automatic sync, legal compliance or source approval.
