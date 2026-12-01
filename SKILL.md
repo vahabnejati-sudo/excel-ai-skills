@@ -10,6 +10,11 @@ description: Build, audit and repair professional Excel workbooks and enterprise
 - ابتدا فرهنگ و معماری مشترک؛ تعریف و دامنه و منبع با مسئول تأیید شود؛ محاسبه تخصصی از خام و تطبیق، سپس ورود اجزای ماهانه. شاخص غیرجمع‌پذیر تجمیع نشود. هدف و حد جدا و مصوب؛ وضعیت بدون شاهد مشخص. هیچ امتیاز کلی انطباق یا اتصال خودکار به سیستم دیگر ندارد.
 - Preserve all previous specialist generators and identifiers. Use only the minimum useful sheets for a bespoke report; the integrated template is optional.
 
+## Raw-data-first acceptance requirement / الزام داده خام و محاسبات پویا
+Read [Raw-data-first workbook acceptance contract / قرارداد اکسل داده‌محور](references/raw-data-first.md) before designing any workbook. All derived values must be live Excel formulas or a clearly documented, tested native calculation mechanism. Input is source records and independent approved parameters only. Native table growth, recalculation, error checks and charts must be tested in the target Excel. Do not treat bounded legacy generators as fully dynamic. Do not release unaccepted designs.
+
+کاربر فقط داده خام و تنظیمات مستقل مصوب را وارد می‌کند؛ همه جمع‌ها، شاخص‌ها، گزارش‌ها، نمودارها و کنترل خطا باید پویا باشند. افزایش ردیف بدون بازسازی فایل باید در اکسل واقعی آزمون شود. قالب قدیمی با ظرفیت ثابت، پویا محسوب نمی‌شود.
+
 ## Mandatory workflow / گردش کار الزامی
 1. Establish purpose, audience, Excel version, language (fa/en/bilingual), calendar, reporting period, data grain, units, refresh method, and regulatory scope. Infer safe defaults; document assumptions. Never invent data or legal limits.
    هدف، مخاطب، نسخه اکسل، زبان، تقویم، دوره، دانه‌بندی، واحد، روش به‌روزرسانی و دامنه قانونی را مشخص کن؛ فرضیات را ثبت کن و داده یا حد قانونی نساز.
