@@ -49,3 +49,22 @@ Choose chart semantics before scaling. Compare like units; preserve original obs
 Primary guidance: [IBCS scaling and misleading representations](https://www.ibcs.com/standards/page/3/) and [Microsoft Excel vertical axis scaling](https://support.microsoft.com/en-us/office/change-the-scale-of-the-vertical-value-axis-in-a-chart), reviewed 2026-12-01. The configurable heuristic and helper-series display are local design choices, not prescribed IBCS thresholds.
 
 فارسی: وقتی یک مقدار مثلاً ۱۰۰ و بقیه زیر ۱ هستند، در همان نمودار حالت خوانا با علامت واضح کوتاه‌شدن ستون، عدد واقعی و توضیح مقیاس ارائه شود؛ امکان مشاهده مقیاس واقعی نیز در صورت نیاز وجود داشته باشد. داده و محاسبات اصلی دست‌نخورده بمانند. آستانه نمایش با حد و هدف اشتباه نشود؛ مقادیر صفر، منفی، خالی، چند مقدار بزرگ و خطوط هدف و حد جداگانه آزمون شوند. تغییر داده باید نمودار و نشانه را به‌روزرسانی کند. محور لگاریتمی یا دوم راهکار پیش‌فرض برای یک سری هم‌واحد نیست.
+
+
+## P02 executable chart preview / موتور اجرایی نمودار
+
+The development module `scripts/chart_engine.py` provides a chart recommendation function and an opt-in native stacked-column display with four helper series (ordinary, lower, white gap, upper), formula-linked source values, cell-linked labels inside the shortened column and exact displayed numeric values in the category labels. The user can select readable/full scale in a native dropdown. The single isolated maximum heuristic uses max > ratio × second largest (default ratio 10) with 10% peer headroom. Require at least three numeric observations, no negatives, positive second largest, and no target or limit outside the display cap. Otherwise use full scale. Zero remains zero; missing values become NA() in chart-only ranges. The cap is a display transform, not a quality limit or statistical outlier detection.
+
+Target and limit are optional native line series on the same value axis, differentiated by label, line style and semantic color. The target/limit formulas are never transformed. Thresholds are included in the cap safety gate; missing thresholds are not zero. Display precision is caller-selected, not proof of exact arbitrary-precision numbers; the source value remains intact. Clipping is intended only for a single comparable nonnegative series, not mixed units, negative data, multi-series clipping or control charts. Use full scale if several large values prevent a safe isolated-maximum comparison. Keep helper data accessible for audit, outside the primary report area.
+
+Example generator:
+
+    python scripts/build_chart_examples.py chart-examples
+
+Tests:
+
+    python -m unittest discover -s tests -p test_chart_engine.py -v
+
+The two synthetic examples use six fixed month categories, additive values from an expandable native source table, editable illustrative thresholds and mode control. Adding a new category outside the declared domain is not automatically supported; the later reporting engine must implement general domain selection. Real Excel recalculation and data-label rendering, row growth, missing-value chart rendering, target/limit crossing, RTL, printing and resize remain NOT RUN. P02 provides reusable chart primitives, not automatic universal chart construction. No release/version change.
+
+فارسی: یک نمودار بومی و قابل ویرایش، با شکست داخل ستون، برچسب عدد اصلی، تغییر خودکار شکاف و امکان بازگشت به مقیاس واقعی. حد و هدف مستقل و بدون دستکاری باقی می‌مانند. اگر حد یا هدف از سقف نمایشی عبور کند، مقیاس واقعی انتخاب می‌شود. در داده‌های منفی، چند مقدار بزرگ یا واحدهای متفاوت، روش مناسب دیگری لازم است. نمونه‌های فارسی و انگلیسی آزمایشی هستند؛ آزمون بصری و محاسبه واقعی اکسل هنوز شرط پذیرش است.
