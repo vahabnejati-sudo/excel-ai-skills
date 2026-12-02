@@ -45,7 +45,7 @@ def plan_scale(values, *, ratio=10, readable=True, thresholds=()):
     large values, zero-only peers, or thresholds outside the cap, use full scale.
     Thresholds are never shortened. The ratio is a visual heuristic.
     """
-    if not finite(ratio) or ratio<=1:raise ValueError("Ratio must exceed one")
+    if not finite(ratio) or ratio<=1.1:raise ValueError("Ratio must exceed 1.1")
     data=[v for v in values if finite(v)]
     normal=Scale(None,(),"full")
     if not readable or len(data)<3 or min(data)<0:return normal
@@ -102,7 +102,7 @@ def adaptive_column(workbook, report, helper, observations, *, theme,
     """
     if number not in FORMATS:raise ValueError("Unsupported numeric format")
     if not isinstance(unit,str) or not unit.strip():raise ValueError("Unit required")
-    if not finite(ratio) or ratio<=1:raise ValueError("Ratio must exceed one")
+    if not finite(ratio) or ratio<=1.1:raise ValueError("Ratio must exceed 1.1")
     if not 3<=len(observations)<=60:raise ValueError("Use 3..60 comparison points")
     thresholds=thresholds or {}
     if set(thresholds)-{"target","limit"}:raise ValueError("Only target and limit thresholds supported")
@@ -127,16 +127,16 @@ def adaptive_column(workbook, report, helper, observations, *, theme,
     mode=_ref(report,control_row,control_col+1)
     r,c=helper_row,helper_col
     helper.write_string(r,c,tr("نسبت اختلاف نمایشی","Display ratio"),note)
-    helper.write_number(r,c+1,ratio,body)
+    helper.write_number(r,c+1,ratio,workbook.add_format({"num_format":"0.00"}))
     ratio_ref=_ref(helper,r,c+1)
     # A nonpositive cap means full scale. Error-safe helper values preserve blanks.
     start,end=r+3,r+2+len(observations)
     vr=_range(helper,start,c+1,end)
-    threshold_cols={role:c+8+i for i,role in enumerate(thresholds)}
+    threshold_cols={role:c+8+2*i for i,role in enumerate(thresholds)}
     threshold_ranges=[_range(helper,start,col,end) for col in threshold_cols.values()]
     cap_expr=f"LARGE({vr},2)*1.1"
     gate=[f'{mode}={_quote(readable)}',f"COUNT({vr})>=3",f"MIN({vr})>=0",
-          f"LARGE({vr},2)>0",f"MAX({vr})>{ratio_ref}*LARGE({vr},2)",f"{ratio_ref}>1"]
+          f"LARGE({vr},2)>0",f"MAX({vr})>{ratio_ref}*LARGE({vr},2)",f"{ratio_ref}>1.1"]
     for rng in threshold_ranges:
         gate.extend([f"MIN({rng})>=0",f"MAX({rng})<={cap_expr}"])
     # Actual/threshold helper cells return "" for missing values so aggregate
@@ -151,10 +151,12 @@ def adaptive_column(workbook, report, helper, observations, *, theme,
              tr("برچسب نمودار","Chart label"),tr("مقدار عادی","Regular"),
              tr("بخش پایین","Lower"),tr("شکست","Break"),
              tr("بخش بالا","Upper"),tr("برچسب مقدار بزرگ","Overflow label")]
-    headers+= [tr("هدف","Target") if role=="target" else tr("حد","Limit") for role in thresholds]
+    for role in thresholds:
+        name=tr("هدف","Target") if role=="target" else tr("حد","Limit")
+        headers.extend([name,name+" | "+tr("نمودار","Plot")])
     helper.write_row(r+2,c,headers,head)
     helper.set_column(c,c,18);helper.set_column(c+1,c+len(headers)-1,18)
-    normal_labels=[];overflow_labels=[]
+    overflow_labels=[]
     for i,o in enumerate(observations,start):
         helper.write_string(i,c,o.label)
         expr=o.formula[1:]
@@ -163,7 +165,7 @@ def adaptive_column(workbook, report, helper, observations, *, theme,
         x=_ref(helper,i,c+1);cat=_ref(helper,i,c)
         cut=f"AND({cap_ref}>0,{x}>{cap_ref})"
         val=f'TEXT({x},{_quote(FORMATS[number])})'
-        label=f'=IF(ISNUMBER({x}),{cat}&" | "&{val}&IF({cut}," ↑",""),{cat}&" | "+{_quote(tr("بدون داده","No data"))})'.replace('" | "+','" | "&')
+        label=f'=IF(ISNUMBER({x}),{cat}&" | "&{val}&IF({cut}," ↑",""),{cat}&" | "&{_quote(tr("بدون داده","No data"))})'
         actual=_display(o.cached,number)
         shortened=(i-start) in scale.shortened
         helper.write_formula(i,c+2,label,None,o.label+" | "+(actual+(" ↑" if shortened else "") if actual else tr("بدون داده","No data")))
@@ -177,7 +179,10 @@ def adaptive_column(workbook, report, helper, observations, *, theme,
         # Exact values are always in the dynamic category labels, including zero.
         for role,rows in thresholds.items():
             t=rows[i-start];texpr=t.formula[1:]
-            helper.write_formula(i,threshold_cols[role],f'=IFERROR(IF(ISNUMBER({texpr}),{texpr},""),"")',body,t.cached if t.cached is not None else "")
+            raw_col=threshold_cols[role]
+            helper.write_formula(i,raw_col,f'=IFERROR(IF(ISNUMBER({texpr}),{texpr},""),"")',body,t.cached if t.cached is not None else "")
+            tref=_ref(helper,i,raw_col)
+            helper.write_formula(i,raw_col+1,f'=IF(ISNUMBER({tref}),{tref},NA())',body,t.cached if t.cached is not None else "#N/A")
     categories="="+_range(helper,start,c+2,end)
     chart=workbook.add_chart({"type":"column","subtype":"stacked"})
     series=[(tr("عملکرد","Actual"),color["actual"]),(tr("ستون کوتاه‌شده","Shortened column"),color["overflow"]),
@@ -191,7 +196,7 @@ def adaptive_column(workbook, report, helper, observations, *, theme,
         lines=workbook.add_chart({"type":"line"})
         for role,col in threshold_cols.items():
             lines.add_series({"name":tr("هدف","Target") if role=="target" else tr("حد","Limit"),
-                              "categories":categories,"values":"="+_range(helper,start,col,end),
+                              "categories":categories,"values":"="+_range(helper,start,col+1,end),
                               "line":{"color":color[role],"width":2.25,"dash_type":"dash" if role=="target" else "solid"}})
         chart.combine(lines)
         chart.set_legend({"position":"bottom","delete_series":[1,2,3]})
