@@ -168,10 +168,12 @@ def build(path,req,*,demo=False):
         for j,sc in enumerate(SCENARIOS):
             col=xl_col_to_name(j+3)
             rng=cq+"$"+col+"$5:$"+col+"$"+str(last)
-            complete=f'COUNTIF({rng},{literal_criteria(approved)})={len(periods)}'
+            complete=f'SUMPRODUCT(--EXACT({rng},{quoted(approved)}))={len(periods)}'
             single=f'EXACT(INDEX({rng},{match}),{quoted(approved)})'
             ready=f'IFERROR(AND({cq}$K$1,$B$8=0,IF(EXACT($B$5,{quoted(all_label)}),{complete},{single})),FALSE)'
-            report.write_formula(10,j+1,"="+ready,None,initial[sc] is not None)
+            cfg.write_formula(2,9+j,"="+ready,None,initial[sc] is not None)
+            flag=cq+"$"+xl_col_to_name(9+j)+"$3"
+            report.write_formula(10,j+1,f'=IF({flag},{quoted(approved)},{quoted(t("تکمیل نشده","Not ready"))})',st.get("calculated"),approved if initial[sc] is not None else t("تکمیل نشده","Not ready"))
         report.write_row("A13",[t("حساب / شاخص","Account / KPI"),*scnames.values(),t("انحراف مطلوب","Favorable variance")],st.get("header"));report.set_row(12,34)
         pos={k:14+i for i,k in enumerate(ORDER)}
         for k in ORDER:
@@ -189,7 +191,7 @@ def build(path,req,*,demo=False):
                           "gross_margin":ratio_formula(rr("gross_profit"),rr("net_sales"))[1:],
                           "net_margin":ratio_formula(rr("net_profit"),rr("net_sales"))[1:]}[k]
                 value=initial[sc][k] if initial[sc] is not None else None
-                report.write_formula(rn-1,j+1,f'=IF({col}$11,{expr},"")',st.get("calculated","percent" if k.endswith("margin") else "currency"),float(value) if value is not None else "")
+                report.write_formula(rn-1,j+1,f'=IF({cq}${xl_col_to_name(9+j)}$3,{expr},"")',st.get("calculated","percent" if k.endswith("margin") else "currency"),float(value) if value is not None else "")
             expense=k in ("returns","discounts","cogs","selling","admin","finance","tax")
             diff=f'C{rn}-B{rn}' if expense else f'B{rn}-C{rn}'
             av=initial["actual"][k] if initial["actual"] is not None else None
