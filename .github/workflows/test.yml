@@ -116,6 +116,13 @@ jobs:
         with:
           name: draft-qa-batch
           path: qa-batch.json
+      - name: P08-B1 generation performance (synthetic 1k, 10k, 50k)
+        run: python scripts/benchmark_generation.py performance-examples
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: draft-performance-evidence
+          path: performance-examples/performance.json
       - run: python scripts/audit_project.py
       - run: |
           python scripts/build_quality.py quality-fa.xlsx --lang fa --calendar jalali --year 1405
