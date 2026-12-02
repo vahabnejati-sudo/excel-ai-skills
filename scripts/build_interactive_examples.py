@@ -3,7 +3,6 @@ import argparse
 from datetime import date,datetime
 from pathlib import Path
 import xlsxwriter
-from xlsxwriter.utility import quote_sheetname
 from theme_engine import resolve
 from format_engine import NativeStyles
 from layout_engine import merge_text,write_selector
@@ -39,8 +38,8 @@ def build(path,lang="fa"):
         st=NativeStyles(w,theme)
         report=w.add_worksheet(t("گزارش","Report"))
         data=w.add_worksheet(t("داده","Data"))
-        rq=quote_sheetname(report.name)+"!"
-        dq=quote_sheetname(data.name)+"!"
+        rq="\u0027"+report.name+"\u0027!"
+        dq="\u0027"+data.name+"\u0027!"
         for s in (report,data):
             s.hide_gridlines(2);s.set_zoom(100);s.set_default_row(22)
             s.set_landscape();s.set_paper(9);s.fit_to_pages(1,0)
@@ -61,7 +60,10 @@ def build(path,lang="fa"):
         write_selector(report,5,1,[all_label]+machines,all_label,st.get("input","text"))
         def allowed(ref,options):return "OR("+",".join("EXACT("+ref+","+quoted(x)+")" for x in options)+")"
         period_ok=f'SUMPRODUCT(--EXACT({dq}$M$5:$M$21,{rq}$B$4))=1'
-        ready=f'=AND({period_ok},{allowed(rq+"$B$5",[all_label]+products)},{allowed(rq+"$B$6",[all_label]+machines)})'
+        match=f"MATCH({rq}$B$4,ReportPeriods,0)"
+        lo=f"INDEX({dq}$N$5:$N$21,{match})"
+        hi=f"INDEX({dq}$O$5:$O$21,{match})"
+        ready=f'=IFERROR(AND({period_ok},{allowed(rq+"$B$5",[all_label]+products)},{allowed(rq+"$B$6",[all_label]+machines)},ISNUMBER({lo}),ISNUMBER({hi}),{hi}>{lo}),FALSE)'
         data.write_formula("K1",ready,None,True)
         ready_ref=dq+"$K$1"
         report.write_string("A7",t("از تاریخ","Start"),st.get("label"))
