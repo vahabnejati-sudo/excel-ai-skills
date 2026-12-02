@@ -23,7 +23,7 @@ def serial(d):
     return (d-date(1899,12,30)).days
 
 def prepare(req):
-    allowed={"consult","design","title","numerator","denominator","unit","periods","dimensions","demo_rows","subset"}
+    allowed={"consult","design","title","numerator","denominator","unit","periods","dimensions","demo_rows","subset","metric_id"}
     if not isinstance(req,dict) or set(req)-allowed:raise ValueError("Unknown build request field")
     plan=consult(req["consult"])
     if plan["mode"]!="build" or not req["consult"].get("live",True):
@@ -35,7 +35,7 @@ def prepare(req):
     theme=resolve({**req.get("design",{}),"locale":lang})
     periods=[Period(p["label"],date.fromisoformat(p["start"]),date.fromisoformat(p["end"])) for p in req["periods"]]
     validate_periods(periods)
-    if not 3<=len(periods)<=24:raise ValueError("Provide 3..24 reporting windows")
+    if not 4<=len(periods)<=13:raise ValueError("Provide an overall period and 3..12 trend windows")
     for p in periods:serial(p.start);serial(p.end)
     # Non-overlapping trend windows: the first option is the enclosing total.
     overall=periods[0];trend=periods[1:]
@@ -53,7 +53,7 @@ def prepare(req):
             raise ValueError("Invalid approved dimension options")
         if len(",".join([all_label]+opts).encode("utf-16-le"))//2>255:raise ValueError("Pilot inline domain too long")
     # Confirm an explicit weighted-ratio candidate with declared prerequisites.
-    candidates=[x for x in plan["recommendations"] if x["method"]==select_method("weighted_ratio").name and x["status"]=="candidate_ready"]
+    candidates=[x for x in plan["recommendations"] if x["id"]==req.get("metric_id") and x["method"]==select_method("weighted_ratio").name and x["status"]=="candidate_ready"]
     if not candidates:raise ValueError("Declare a suitable paired-rate recommendation with all prerequisites")
     return plan,theme,periods,dims,all_label
 
@@ -73,7 +73,7 @@ def build(path,req,*,demo=False):
     for row in rows:
         if not isinstance(row,list) or len(row)!=len(names)-2:raise ValueError("Invalid fixture row width")
         ident=row[0];dt=date.fromisoformat(row[1])
-        if not isinstance(ident,str) or not ident or ident.strip()!=ident or ident in seen:raise ValueError("Invalid fixture ID")
+        if not isinstance(ident,str) or not ident or ident.strip()!=ident or "  " in ident or ident in seen:raise ValueError("Invalid fixture ID")
         seen.add(ident);serial(dt)
         for i,d in enumerate(dims):
             if row[2+i] not in d["options"]:raise ValueError("Unknown fixture dimension")
@@ -84,10 +84,12 @@ def build(path,req,*,demo=False):
     refs=[{"date":v[1],"numerator":v[-2],"denominator":v[-1],"valid":True,**{d["header"]:v[2+i] for i,d in enumerate(dims)}} for v in typed]
     filters={d["header"]:all_label for d in dims}
     expected=summarize(refs,periods[0],filters,all_label=all_label)
+    # Validate structured headers before creating a file, including collisions.
+    native_checks("LiveInput",[(h,"identifier" if i==0 else "text",True) for i,h in enumerate(names)],[idh])
     path=Path(path)
     if path.suffix.lower()!=".xlsx" or path.exists():raise ValueError("Choose a new .xlsx output")
     with xlsxwriter.Workbook(str(path),{"strings_to_formulas":False,"strings_to_urls":False}) as w:
-        st=NativeStyles(w,theme);report=w.add_worksheet(t("گزارش","Report"));data=w.add_worksheet(t("داده","Data"))
+        st=NativeStyles(w,theme);report=w.add_worksheet("گزارش" if lang=="fa" else "Report" if lang=="en" else "گزارش - Report");data=w.add_worksheet("داده" if lang=="fa" else "Data" if lang=="en" else "داده - Data")
         rq="'"+report.name+"'!";dq="'"+data.name+"'!"
         for s in (report,data):
             s.hide_gridlines(2);s.set_zoom(100);s.set_default_row(21)
@@ -203,7 +205,7 @@ def build(path,req,*,demo=False):
             chart.show_blanks_as("gap");chart.set_size({"width":650,"height":500});report.insert_chart("F10",chart)
         report.freeze_panes(9,0);report.print_area(0,0,max(28,17+len(obs)),11)
         data.print_area(0,0,3+capacity,len(names)-1)
-    return {"expected":expected,"recommendations":plan["recommendations"],"source_status":plan["source_status"]}
+    return {"expected":expected,"recommendations":plan["recommendations"],"source_status":plan["source_status"],"visual_acceptance":"NOT RUN"}
 
 if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__);p.add_argument("request",type=Path);p.add_argument("output",type=Path);p.add_argument("--demo",action="store_true")
