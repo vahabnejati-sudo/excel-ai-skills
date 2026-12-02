@@ -93,3 +93,27 @@ full recalc, edit/append, filter and save timings and memory independently.
 آزمون محاسبه واقعی اکسل متفاوت است. کنترل کلید یکتا با EXACT و SUMPRODUCT
 ممکن است در حجم بالا سنگین باشد؛ کارایی ۵۰ هزار ردیف در اکسل هنوز تأیید
 نشده و تغییر معنای کلید یا حذف کنترل مجاز نیست.
+
+
+## D. Opt-in Windows Excel smoke harness — NOT RUN
+
+On a Windows machine with licensed desktop Excel installed, first generate
+the synthetic English performance fixtures with the command in section C.
+Use a new empty evidence directory. Save other work and close existing Excel
+workbooks before running. The harness uses a disposable copy and records
+version/build, original SHA-256, elapsed time and results for open, full
+recalculation, append with formula propagation, edit, delete, save and
+reopen. It verifies source count and the independent expected sums/ratio.
+It never intentionally saves to the original path.
+
+    powershell -NoProfile -File scripts/test_excel_desktop.ps1 -Fixture performance-examples/bespoke-1000.xlsx -OutputDirectory evidence-bespoke-1000 -Family bespoke -Rows 1000
+
+Start with 1,000 rows. Repeat only after review for pair and larger sizes.
+The large cases may be slow due to exact-key formula evaluation. The
+harness does not impose a universal timing threshold, run unattended
+against private files, measure visual correctness, or prove mobile/print
+compatibility. It is not executed by the Linux CI job and is itself
+pending actual Windows/Excel validation. Inspect the script before use;
+record failures and retain the evidence JSON. Do not bypass organizational
+PowerShell execution policy. Remaining X01–X16 checks still require
+separate evidence.
