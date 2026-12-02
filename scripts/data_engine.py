@@ -41,6 +41,7 @@ def decimal_value(v, *, separator=".", thousands=None, percent=False):
         if len(groups)>1 and (not re.fullmatch(r"[0-9]{1,3}",groups[0]) or any(not re.fullmatch(r"[0-9]{3}",g) for g in groups[1:])):
             raise ValueError("Invalid thousands grouping")
         s=sign+"".join(groups)+(separator+parts[1] if len(parts)==2 else "")
+    if separator!="." and "." in s:raise ValueError("Unexpected decimal separator")
     s=s.replace(separator,".")
     if not re.fullmatch(r"[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)",s):
         raise ValueError("Invalid or ambiguous numeric text")
@@ -85,6 +86,9 @@ def schema_fields(schema,headers):
         if not isinstance(name,str) or not name or name in names or source not in headers or source in sources or kind not in KINDS:
             raise ValueError("Missing, duplicate or unknown field mapping")
         if "required" in f and type(f["required"]) is not bool:raise ValueError("Required flag must be boolean")
+        if kind in ("identifier","text","gregorian","jalali") and set(f)&{"minimum","maximum","decimal","thousands","factor","percent_input"}:
+            raise ValueError("Numeric settings require a numeric field")
+        if kind!="percent" and "percent_input" in f:raise ValueError("Percent convention requires a percent field")
         if kind=="percent" and f.get("percent_input") not in ("fraction","points","marked"):
             raise ValueError("Declare fraction, points, or marked percent convention")
         if "factor" in f and (kind not in ("number","integer") or not f.get("unit")):
@@ -106,7 +110,7 @@ def normalize(v,f,calendar):
     kind=f["kind"]
     if kind in ("identifier","text"):
         if not isinstance(v,str):raise ValueError("Text expected; do not coerce identifiers")
-        if kind=="identifier" and v!=v.strip():raise ValueError("Identifier whitespace")
+        if kind=="identifier" and (v!=v.strip() or "  " in v):raise ValueError("Identifier whitespace")
         return v
     if kind in ("gregorian","jalali"):return date_key(v,kind,calendar)
     mode=f.get("percent_input")
@@ -121,6 +125,8 @@ def normalize(v,f,calendar):
     return n
 
 def profile(headers,records,schema,*,calendar=None):
+    if not isinstance(schema,dict) or set(schema)-{"fields","key"}:raise ValueError("Invalid schema object")
+    if not headers or any(not isinstance(h,str) or not h.strip() for h in headers) or len(set(headers))!=len(headers):raise ValueError("Invalid source headers")
     fields,keys=schema_fields(schema,headers)
     results=[];key_rows={}
     for record in records:
@@ -168,6 +174,7 @@ def native_checks(table,fields,keys,*,valid="Valid",invalid="Invalid"):
     if not names or len(set(names))!=len(names) or any(not isinstance(h,str) or not h or any(ch in h for ch in "[]#'@\n\r") for h in names):
         raise ValueError("Use safe unique table headers")
     if len(set(keys))!=len(keys) or any(k not in names for k in keys):raise ValueError("Invalid key fields")
+    if any(type(required) is not bool for _,_,required in fields):raise ValueError("Required flag must be boolean")
     if any(h in keys and kind!="identifier" for h,kind,_ in fields):raise ValueError("Keys must be identifiers")
     ref=lambda h:"[[#This Row],["+h+"]]"
     checks=[]
