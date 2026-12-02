@@ -60,6 +60,12 @@ jobs:
         with:
           name: adaptive-chart-review-examples
           path: chart-examples/*.xlsx
+      - name: Build P05 interactive report examples (synthetic)
+        run: python scripts/build_interactive_examples.py interactive-examples
+      - uses: actions/upload-artifact@v4
+        with:
+          name: interactive-report-review-examples
+          path: interactive-examples/*.xlsx
       - run: python scripts/audit_project.py
       - run: |
           python scripts/build_quality.py quality-fa.xlsx --lang fa --calendar jalali --year 1405
