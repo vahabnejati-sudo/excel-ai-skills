@@ -102,6 +102,12 @@ jobs:
         with:
           name: live-enterprise-review-examples
           path: enterprise-examples/*.xlsx
+      - name: Build P07-F bespoke examples
+        run: python scripts/build_bespoke_examples.py bespoke-examples
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bespoke-review-examples
+          path: bespoke-examples/*.xlsx
       - run: python scripts/audit_project.py
       - run: |
           python scripts/build_quality.py quality-fa.xlsx --lang fa --calendar jalali --year 1405
