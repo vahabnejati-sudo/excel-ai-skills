@@ -59,3 +59,37 @@ artifacts.
 محاسبه مجدد، تغییر ردیف و فیلتر، نمودار، فونت، موبایل و چاپ با نسخه واقعی
 Excel انجام و مستند شود. همه مواردی که هنوز مشاهده نشده‌اند NOT RUN باقی
 می‌مانند؛ موفقیت CI جایگزین این کنترل‌ها نیست. انتشار نیازمند تأیید صریح است.
+
+
+## C. P08-B1 generation performance / آزمون سرعت ساخت
+
+    python scripts/benchmark_generation.py performance-examples
+
+Six independent worker cases: bespoke study report and integrated paired-rate
+report at 1,000 / 10,000 / 50,000 source rows. Data are deterministic synthetic
+cycles with unique identifiers, variable denominators and explicit zero.
+The benchmark separately measures wall-clock build and audit time, output
+bytes, formula count, peak worker process RSS (where supported), environment,
+and file checksum. It checks exact table extent, package structure, and
+numeric caches against an independent closed-form sum/ratio oracle. Each
+worker has a 240-second safety timeout; this is not a promised product SLA.
+The report is published as a draft CI JSON artifact (not a release asset).
+No pass based solely on elapsed time. A failure or incomplete run is recorded.
+
+These measurements do NOT exercise Excel's own calculation engine. In
+particular, the existing native exact-key validation uses SUMPRODUCT/EXACT
+across the table for each populated row. Full recalculation can entail
+quadratic comparison work as the row count grows. Do not recommend 50,000
+live rows as a validated operating capacity based on Python build time.
+Preserve case-sensitive exact key semantics, leading zeros and raw identifiers;
+do not silently substitute case-insensitive COUNTIF or remove validation.
+A scalable alternative requires explicit key/collision semantics, reference
+oracle comparison and actual Excel timing. Evaluate exact validation in the
+target version and compare to approved staged/import validation or other
+compatible methods if needed. Record hardware, calculation mode, cold open,
+full recalc, edit/append, filter and save timings and memory independently.
+
+فارسی: آزمون ساخت فایل و تطبیق مقدار ذخیره‌شده در فایل با محاسبه مستقل، با
+آزمون محاسبه واقعی اکسل متفاوت است. کنترل کلید یکتا با EXACT و SUMPRODUCT
+ممکن است در حجم بالا سنگین باشد؛ کارایی ۵۰ هزار ردیف در اکسل هنوز تأیید
+نشده و تغییر معنای کلید یا حذف کنترل مجاز نیست.
