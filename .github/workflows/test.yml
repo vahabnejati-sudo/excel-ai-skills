@@ -96,6 +96,12 @@ jobs:
         with:
           name: live-quality-review-examples
           path: quality-examples/*.xlsx
+      - name: Build P07-E enterprise examples
+        run: python scripts/build_enterprise_examples.py enterprise-examples
+      - uses: actions/upload-artifact@v4
+        with:
+          name: live-enterprise-review-examples
+          path: enterprise-examples/*.xlsx
       - run: python scripts/audit_project.py
       - run: |
           python scripts/build_quality.py quality-fa.xlsx --lang fa --calendar jalali --year 1405
