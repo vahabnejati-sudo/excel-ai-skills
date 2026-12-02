@@ -82,6 +82,15 @@ def weighted_ratio(rows, *, allow_signed=False, block_invalid=True, factor=1):
 def _cell(ref):
     if not isinstance(ref,str) or not re.fullmatch(r"(?:'[^'\r\n]+'!|[A-Za-z_][A-Za-z0-9_]*!)?\$?[A-Z]{1,3}\$?[1-9][0-9]{0,6}",ref):
         raise ValueError("Expected explicit single-cell reference")
+    if "[" in ref or "]" in ref or ":" in ref or "\\" in ref:
+        raise ValueError("External or invalid sheet reference")
+    address=ref.rsplit("!",1)[-1].replace("$","")
+    match=re.fullmatch(r"([A-Z]+)([0-9]+)",address)
+    col=0
+    for letter in match[1]:
+        col=col*26+ord(letter)-64
+    if col>16384 or int(match[2])>1048576:
+        raise ValueError("Cell reference outside Excel grid")
     return ref
 
 def ratio_formula(numerator,denominator,*,factor=1):
@@ -114,7 +123,7 @@ def paired_aggregate_formulas(table,numerator,denominator,status,*,valid_label="
     Date windows are start-inclusive/end-exclusive. Invalid dates cannot be assigned
     to a period: caller must report global exceptions separately.
     """
-    if valid_label==invalid_label or not valid_label or not invalid_label:
+    if not isinstance(valid_label,str) or not isinstance(invalid_label,str) or not valid_label or not invalid_label or valid_label.casefold()==invalid_label.casefold():
         raise ValueError("Distinct nonempty status labels required")
     n,d,s=(_column(table,h) for h in (numerator,denominator,status))
     extra=""
