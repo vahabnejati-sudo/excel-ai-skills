@@ -20,7 +20,7 @@ jobs:
           python scripts/build_production.py production-fa.xlsx --lang fa --calendar jalali --year 1405
           python scripts/build_production.py production-en.xlsx --lang en --calendar gregorian --year 2026
           python scripts/build_production.py production-bilingual.xlsx --lang bilingual --calendar jalali --year 1405
-          python scripts/audit_xlsx.py production-fa.xlsx
+          for f in production-*.xlsx; do python scripts/audit_xlsx.py "$f" || exit 1; done
       - uses: actions/upload-artifact@v4
         with:
           name: blank-production-workbooks
@@ -108,6 +108,14 @@ jobs:
         with:
           name: bespoke-review-examples
           path: bespoke-examples/*.xlsx
+      - name: P08-A independent batch QA of new fixtures
+        run: |
+          python scripts/qa_batch.py design-examples chart-examples interactive-examples integrated-examples pnl-examples cost-examples planning-examples quality-examples enterprise-examples bespoke-examples --output qa-batch.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: draft-qa-batch
+          path: qa-batch.json
       - run: python scripts/audit_project.py
       - run: |
           python scripts/build_quality.py quality-fa.xlsx --lang fa --calendar jalali --year 1405
