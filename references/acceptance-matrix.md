@@ -134,3 +134,19 @@ Baseline Linux CI run 46811368489, 137 Python tests: all six synthetic build/aud
 P08-B2 changes worksheet auditing to incremental row processing; the first scanner still reads each XML member for its existing security check, and batch audit retains compact cell/formula address sets. This is not a constant-memory claim. Compare the same benchmark cases after CI, retaining all structural and oracle gates. Do not weaken existing limits to make benchmarks pass.
 
 Exact live key validation remains unchanged. Case-sensitive identifiers, leading zeros, wildcard characters, whitespace, Unicode, composite-key boundaries, blank/invalid records, duplicate creation/removal and row growth must retain behavior. COUNTIF/COUNTIFS do not provide equivalent case-sensitive matching; hash-only validation risks collisions; import-time validation does not detect subsequent live edits. Evaluate any alternative on the same adversarial dataset and actual Excel clients before opting it in. No silent fallback or unverified capacity claim. All actual Excel gates remain NOT RUN.
+
+
+### Verified P08-B2 comparison — 2026-12-02
+
+Code head `3c35f008e3f444c087b4c573a6725f995c5ec0ec`: [Skill checks](https://github.com/vahabnejati-sudo/excel-ai-skills/actions/runs/46819140021), job 143248185385, completed successfully. 140 Python tests passed; all 72 batch fixtures passed structural audit; all six benchmark cases passed structure and independent cache arithmetic. Evidence artifact: draft-performance-evidence (15575325502). Baseline is run 46811368489 in section E.
+
+| Family | Rows | Build s | Audit s | Audit RSS MiB | RSS decrease vs baseline | Bytes |
+|---|---:|---:|---:|---:|---:|---:|
+| bespoke | 1000 | 0.285 | 0.073 | 33.60 | 12.7% | 48978 |
+| bespoke | 10000 | 2.666 | 0.691 | 99.86 | 32.1% | 397496 |
+| bespoke | 50000 | 13.706 | 3.456 | 396.61 | 38.6% | 1944580 |
+| pair | 1000 | 0.294 | 0.084 | 33.70 | 16.5% | 57044 |
+| pair | 10000 | 2.774 | 0.789 | 98.61 | 45.5% | 437342 |
+| pair | 50000 | 13.613 | 4.027 | 389.43 | 46.9% | 2120152 |
+
+Observed peak worker RSS decreased in all six cases. These are individual Linux CI observations, not controlled repeated timing trials or a universal SLA. RSS includes worker overhead; build and audit timings may vary by runner. Native exact-key formulas were not modified. Excel recalculation, interactions, rendering and X01–X16 remain NOT RUN. No release approval follows from these results.
