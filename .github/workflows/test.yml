@@ -78,6 +78,12 @@ jobs:
         with:
           name: live-pnl-review-examples
           path: pnl-examples/*.xlsx
+      - name: Build P07-B2 costing examples
+        run: python scripts/build_cost_examples.py cost-examples
+      - uses: actions/upload-artifact@v4
+        with:
+          name: live-cost-review-examples
+          path: cost-examples/*.xlsx
       - run: python scripts/audit_project.py
       - run: |
           python scripts/build_quality.py quality-fa.xlsx --lang fa --calendar jalali --year 1405
