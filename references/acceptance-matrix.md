@@ -117,3 +117,20 @@ pending actual Windows/Excel validation. Inspect the script before use;
 record failures and retain the evidence JSON. Do not bypass organizational
 PowerShell execution policy. Remaining X01–X16 checks still require
 separate evidence.
+
+## E. P08-B2 memory and exact-key review
+
+Baseline Linux CI run 46811368489, 137 Python tests: all six synthetic build/audit cases passed. Reported wall time and peak worker RSS:
+
+| Family | Rows | Build s | Audit s | Audit RSS MiB | Bytes |
+|---|---:|---:|---:|---:|---:|
+| bespoke | 1000 | 0.354 | 0.080 | 38.51 | 48979 |
+| bespoke | 10000 | 3.438 | 0.827 | 147.12 | 397497 |
+| bespoke | 50000 | 17.113 | 4.401 | 646.12 | 1944579 |
+| pair | 1000 | 0.360 | 0.096 | 40.36 | 57043 |
+| pair | 10000 | 3.515 | 1.008 | 181.05 | 437343 |
+| pair | 50000 | 17.639 | 5.248 | 734.00 | 2120152 |
+
+P08-B2 changes worksheet auditing to incremental row processing; the first scanner still reads each XML member for its existing security check, and batch audit retains compact cell/formula address sets. This is not a constant-memory claim. Compare the same benchmark cases after CI, retaining all structural and oracle gates. Do not weaken existing limits to make benchmarks pass.
+
+Exact live key validation remains unchanged. Case-sensitive identifiers, leading zeros, wildcard characters, whitespace, Unicode, composite-key boundaries, blank/invalid records, duplicate creation/removal and row growth must retain behavior. COUNTIF/COUNTIFS do not provide equivalent case-sensitive matching; hash-only validation risks collisions; import-time validation does not detect subsequent live edits. Evaluate any alternative on the same adversarial dataset and actual Excel clients before opting it in. No silent fallback or unverified capacity claim. All actual Excel gates remain NOT RUN.

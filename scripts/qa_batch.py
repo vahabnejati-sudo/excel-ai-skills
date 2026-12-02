@@ -8,7 +8,7 @@ from collections import Counter
 from pathlib import Path
 from zipfile import ZipFile
 import xml.etree.ElementTree as ET
-from audit_xlsx import scan
+from audit_xlsx import scan,stream_worksheet
 from xlsxwriter.utility import xl_cell_to_rowcol,xl_range
 
 M="http://schemas.openxmlformats.org/spreadsheetml/2006/main"
@@ -54,12 +54,18 @@ def inspect(path):
             if rel is None:issue("MISSING_SHEET_REL",label);continue
             part=target("xl/workbook.xml",rel.get("Target",""))
             if part not in names:issue("MISSING_SHEET_PART",label);continue
-            root=ET.fromstring(z.read(part));sr=rels(z,part)
-            cells={c.get("r"):c for c in root.findall(".//"+tag(M,"sheetData")+"/"+tag(M,"row")+"/"+tag(M,"c"))}
-            stats["cells"]+=len(cells)
-            for addr,c in cells.items():
+            sr=rels(z,part)
+            seen_cells=set();formula_cells=set()
+            def visit(c):
+                addr=c.get("r")
+                if not addr:
+                    issue("MISSING_CELL_ADDRESS",label);return
+                if addr in seen_cells:
+                    issue("DUPLICATE_CELL_ADDRESS",label+"!"+addr);return
+                seen_cells.add(addr)
                 f=c.find(tag(M,"f"));v=c.find(tag(M,"v"))
-                if f is None:continue
+                if f is None:return
+                formula_cells.add(addr)
                 stats["formulas"]+=1
                 if len(f.text or "")>8192:issue("FORMULA_LENGTH",label+"!"+addr)
                 if c.get("t")=="e" and v is not None and v.text=="#N/A":
@@ -67,6 +73,10 @@ def inspect(path):
                     if "NA()" not in (f.text or "").upper():warn("NA_REQUIRES_REVIEW")
                 if v is not None and v.text is None:stats["empty_value_cache"]+=1
                 elif v is None:warn("MISSING_FORMULA_CACHE")
+            with z.open(part) as source:
+                root=stream_worksheet(source,visit)
+            stats["cells"]+=len(seen_cells)
+            seen_cells.clear()
             # Compare calculated-column metadata to actual formula presence.
             for tp in root.findall(".//"+tag(M,"tablePart")):
                 rel=sr.get(tp.get(tag(R,"id")))
@@ -91,8 +101,7 @@ def inspect(path):
                     # Large legacy tables are bounded by audit_xlsx safety limit.
                     for row in range(r0+headers,r1+1-totals):
                         addr=xl_range(row,c0+j,row,c0+j)
-                        actual=cells.get(addr)
-                        if actual is None or actual.find(tag(M,"f")) is None:issue("MISSING_TABLE_FORMULA",label+"!"+addr)
+                        if addr not in formula_cells:issue("MISSING_TABLE_FORMULA",label+"!"+addr)
             for m in root.findall(".//"+tag(M,"mergeCell")):
                 try:area(m.get("ref",""))
                 except ValueError:issue("BAD_MERGE_RANGE",label)
