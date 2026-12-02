@@ -23,7 +23,7 @@ def serial(d):
     return (d-date(1899,12,30)).days
 
 def prepare(req):
-    allowed={"consult","design","title","numerator","denominator","unit","periods","dimensions","demo_rows","subset","metric_id"}
+    allowed={"consult","design","title","numerator","denominator","unit","periods","dimensions","demo_rows","subset","metric_id","component_kind"}
     if not isinstance(req,dict) or set(req)-allowed:raise ValueError("Unknown build request field")
     plan=consult(req["consult"])
     if plan["mode"]!="build" or not req["consult"].get("live",True):
@@ -31,6 +31,7 @@ def prepare(req):
     for k in ("title","numerator","denominator","unit"):
         if not isinstance(req.get(k),str) or not req[k].strip():raise ValueError("Explicit metric labels and unit required")
     if type(req.get("subset")) is not bool:raise ValueError("Explicit numerator-is-subset policy required")
+    if req.get("component_kind") not in ("integer","number"):raise ValueError("Declare count or continuous numeric components")
     lang=plan["language"]
     theme=resolve({**req.get("design",{}),"locale":lang})
     periods=[Period(p["label"],date.fromisoformat(p["start"]),date.fromisoformat(p["end"])) for p in req["periods"]]
@@ -68,6 +69,8 @@ def build(path,req,*,demo=False):
     names=[t("شناسه","ID"),t("تاریخ میلادی","Gregorian date")]+[d["header"] for d in dims]+[req["numerator"],req["denominator"],t("وضعیت","Status"),t("دامنه","Scope")]
     idh,dh=names[:2];nh,bh,sh,ih=names[-4:]
     ncol=len(names)-4
+    kind=req["component_kind"]
+    numfmt="integer" if kind=="integer" else "number"
     typed=[]
     seen=set()
     for row in rows:
@@ -80,6 +83,7 @@ def build(path,req,*,demo=False):
         n,den=row[-2:]
         if weighted_ratio([(n,den)])["invalid_rows"] or (req["subset"] and n>den):raise ValueError("Invalid fixture components")
         if type(n) not in (int,float) or type(den) not in (int,float):raise ValueError("Native numeric fixture required")
+        if kind=="integer" and (n!=int(n) or den!=int(den)):raise ValueError("Count components must be integral")
         typed.append([ident,dt,*row[2:]])
     refs=[{"date":v[1],"numerator":v[-2],"denominator":v[-1],"valid":True,**{d["header"]:v[2+i] for i,d in enumerate(dims)}} for v in typed]
     filters={d["header"]:all_label for d in dims}
@@ -138,8 +142,8 @@ def build(path,req,*,demo=False):
         data.set_row(0,32)
         merge_text(data,1,0,1,len(names)-1,t("فقط سلول‌های آبی را وارد کنید.","Enter blue input cells only."),st.get("note"))
         data.set_row(1,28)
-        kinds=["identifier","date"]+["text"]*len(dims)+["number","number","status","integer"]
-        fmts=[st.get("input","text"),st.get("input","date")]+[st.get("input","text")]*len(dims)+[st.get("input","number")]*2+[st.get("calculated"),st.get("calculated","integer")]
+        kinds=["identifier","date"]+["text"]*len(dims)+[kind,kind,"status","integer"]
+        fmts=[st.get("input","text"),st.get("input","date")]+[st.get("input","text")]*len(dims)+[st.get("input",numfmt)]*2+[st.get("calculated"),st.get("calculated","integer")]
         specs=[];fits=[]
         for i,h in enumerate(names):
             fit=fit_column(h,[v[i] for v in typed if i<len(v)],kind=kinds[i],density=st.density)
@@ -147,7 +151,7 @@ def build(path,req,*,demo=False):
             specs.append({"header":h,"header_format":st.get("header"),"format":fmts[i]})
         data.set_row(3,max(f.header_height for f in fits))
         ref=lambda h:"[[#This Row],["+h+"]]"
-        base=native_checks("LiveInput",[(idh,"identifier",True),(dh,"date",True)]+[(d["header"],"text",True) for d in dims]+[(nh,"number",True),(bh,"number",True)],[idh],valid=valid,invalid=invalid)
+        base=native_checks("LiveInput",[(idh,"identifier",True),(dh,"date",True)]+[(d["header"],"text",True) for d in dims]+[(nh,kind,True),(bh,kind,True)],[idh],valid=valid,invalid=invalid)
         checks=[f'EXACT({base[1:]},{quoted(valid)})',f"{ref(nh)}>=0",f"{ref(bh)}>=0",f"OR({ref(bh)}>0,{ref(nh)}=0)"]
         if req["subset"]:checks.append(f"{ref(nh)}<={ref(bh)}")
         checks.extend(allowed(ref(d["header"]),d["options"]) for d in dims)
@@ -168,7 +172,7 @@ def build(path,req,*,demo=False):
             data.write_formula(i+4,len(names)-1,scope,fmts[-1],int(selected) if v else "")
         for i,d in enumerate(dims,2):
             data.data_validation(4,i,1048575,i,{"validate":"list","source":d["options"]})
-        data.data_validation(4,ncol,1048575,ncol+1,{"validate":"decimal","criteria":">=","value":0})
+        data.data_validation(4,ncol,1048575,ncol+1,{"validate":"integer" if kind=="integer" else "decimal","criteria":">=","value":0})
         data.conditional_format(4,len(names)-2,1048575,len(names)-2,{"type":"cell","criteria":"==","value":quoted(invalid),"format":st.get("danger")})
         data.freeze_panes(4,2);data.repeat_rows(3)
         data.write_row(3,config_col,[t("دوره","Period"),t("شروع","Start"),t("پایان","End")],st.get("header"))
@@ -176,7 +180,7 @@ def build(path,req,*,demo=False):
         for i,p in enumerate(periods,4):
             data.write_string(i,12,p.label);data.write_datetime(i,13,p.start,st.get("calculated","date"));data.write_datetime(i,14,p.end,st.get("calculated","date"))
         summary=report_formulas("LiveInput",included=ih,numerator=nh,denominator=bh,controls_valid=readyref)
-        metrics=[("count",t("تعداد انتخابی","Selected count"),"integer"),("invalid",t("نامعتبر کل","All invalid"),"integer"),("denominator",bh,"number"),("numerator",nh,"number"),("rate",req["title"],"percent")]
+        metrics=[("count",t("تعداد انتخابی","Selected count"),"integer"),("invalid",t("نامعتبر کل","All invalid"),"integer"),("denominator",bh,numfmt),("numerator",nh,numfmt),("rate",req["title"],"percent")]
         for i,(k,label,kind) in enumerate(metrics,10):
             report.write_string(i,0,label,st.get("label"))
             cache=expected[k];report.write_formula(i,1,summary[k],st.get("calculated",kind),float(cache) if cache is not None else "")
@@ -190,7 +194,7 @@ def build(path,req,*,demo=False):
             gate=f"AND({readyref},$B$12=0,COUNTIFS({args})>0)"
             res=summarize(refs,p,filters,all_label=all_label)
             for j,h,k in [(1,bh,"denominator"),(2,nh,"numerator")]:
-                v=res[k];report.write_formula(i-1,j,f'=IF({gate},SUMIFS(LiveInput[{h}],{args}),"")',st.get("calculated","number"),float(v) if v is not None else "")
+                v=res[k];report.write_formula(i-1,j,f'=IF({gate},SUMIFS(LiveInput[{h}],{args}),"")',st.get("calculated",numfmt),float(v) if v is not None else "")
             v=res["rate"];rf=ratio_formula(f"C{i}",f"B{i}")
             report.write_formula(i-1,3,rf,st.get("calculated","percent"),float(v) if v is not None else "")
             obs.append(Observation(p.label,f'=IF(ISNUMBER({rq}D{i}),{rq}D{i},NA())',float(v) if v is not None else None))
