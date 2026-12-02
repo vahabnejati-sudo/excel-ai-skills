@@ -54,6 +54,12 @@ jobs:
         with:
           name: design-review-examples
           path: design-examples/*.xlsx
+      - name: Build P02 chart examples (synthetic)
+        run: python scripts/build_chart_examples.py chart-examples
+      - uses: actions/upload-artifact@v4
+        with:
+          name: adaptive-chart-review-examples
+          path: chart-examples/*.xlsx
       - run: python scripts/audit_project.py
       - run: |
           python scripts/build_quality.py quality-fa.xlsx --lang fa --calendar jalali --year 1405
