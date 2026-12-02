@@ -1,5 +1,6 @@
 """Read-only OOXML diagnostic; does not evaluate formulas or assert compliance."""
 import argparse
+import io
 import json
 import re
 import sys
@@ -10,6 +11,28 @@ import xml.etree.ElementTree as ET
 NS = {'m': 'http://schemas.openxmlformats.org/spreadsheetml/2006/main'}
 MAX_BYTES = 128 * 1024 * 1024
 MAX_MEMBERS = 20000
+
+
+def stream_worksheet(source, visit_cell):
+    """Visit direct sheetData/row/c cells and release each completed row.
+
+    Caller must reject DTD/entity declarations before parsing untrusted XML.
+    Returns the remaining metadata tree (table parts, merges, etc.).
+    """
+    stack = []
+    parser = ET.iterparse(source, events=("start", "end"))
+    for event, elem in parser:
+        if event == "start":
+            stack.append(elem)
+            continue
+        if (len(stack) >= 2 and elem.tag == "{"+NS["m"]+"}row"
+                and stack[-2].tag == "{"+NS["m"]+"}sheetData"):
+            for cell in elem.findall("m:c", NS):
+                visit_cell(cell)
+            stack[-2].remove(elem)
+            elem.clear()
+        stack.pop()
+    return parser.root
 
 
 def scan(path):
@@ -37,26 +60,33 @@ def scan(path):
                     add('warning','MACRO',name,'Review macro provenance and authorization')
                 if not name.endswith(('.xml','.rels')):
                     continue
+                start_findings=len(findings)
                 try:
                     raw=z.read(name)
                     if re.search(br'<!\s*(DOCTYPE|ENTITY)\b', raw.replace(b'\x00',b''), re.I):
                         add('error','XML_DECLARATION',name,'DTD/entity declaration rejected')
                         continue
-                    root=ET.fromstring(raw)
+                    if re.fullmatch(r'xl/worksheets/[^/]+\.xml',name):
+                        def visit(c):
+                            loc=f'{name}:{c.get("r", "?")}'
+                            f=c.find('m:f',NS); v=c.find('m:v',NS)
+                            if f is not None and '#REF!' in (f.text or '').upper():
+                                add('error','FORMULA_REF',loc,'Formula contains #REF!; inspect whether it is intentional text')
+                            if c.get('t')=='e':
+                                val=v.text if v is not None else '(missing)'
+                                add('warning' if val=='#N/A' else 'error','CACHED_ERROR',loc,str(val))
+                            elif f is not None and (v is None or v.text is None):
+                                add('warning','UNCACHED_FORMULA',loc,'Recalculate in target Excel engine')
+                        root=stream_worksheet(io.BytesIO(raw),visit)
+                        sheets+=1
+                    else:
+                        root=ET.fromstring(raw)
                 except (ET.ParseError, RuntimeError, BadZipFile, OSError) as e:
+                    # Do not publish partial cell findings from malformed XML.
+                    del findings[start_findings:]
                     add('error','BAD_XML',name,str(e)); continue
-                if re.fullmatch(r'xl/worksheets/[^/]+\.xml',name):
-                    sheets+=1
-                    for c in root.findall('.//m:sheetData/m:row/m:c',NS):
-                        loc=f'{name}:{c.get("r", "?")}'
-                        f=c.find('m:f',NS); v=c.find('m:v',NS)
-                        if f is not None and '#REF!' in (f.text or '').upper():
-                            add('error','FORMULA_REF',loc,'Formula contains #REF!; inspect whether it is intentional text')
-                        if c.get('t')=='e':
-                            val=v.text if v is not None else '(missing)'
-                            add('warning' if val=='#N/A' else 'error','CACHED_ERROR',loc,str(val))
-                        elif f is not None and (v is None or v.text is None):
-                            add('warning','UNCACHED_FORMULA',loc,'Recalculate in target Excel engine')
+                finally:
+                    raw=None
                 if re.fullmatch(r'xl/tables/[^/]+\.xml',name):
                     tbl=root.get('displayName') or root.get('name') or ''
                     if not tbl or tbl.casefold() in seen_tables:

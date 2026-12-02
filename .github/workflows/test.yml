@@ -20,7 +20,7 @@ jobs:
           python scripts/build_production.py production-fa.xlsx --lang fa --calendar jalali --year 1405
           python scripts/build_production.py production-en.xlsx --lang en --calendar gregorian --year 2026
           python scripts/build_production.py production-bilingual.xlsx --lang bilingual --calendar jalali --year 1405
-          python scripts/audit_xlsx.py production-fa.xlsx
+          for f in production-*.xlsx; do python scripts/audit_xlsx.py "$f" || exit 1; done
       - uses: actions/upload-artifact@v4
         with:
           name: blank-production-workbooks
@@ -48,6 +48,81 @@ jobs:
         with:
           name: blank-planning-workbooks
           path: planning-*.xlsx
+      - name: Build P01-D design examples (synthetic)
+        run: python scripts/build_design_examples.py design-examples
+      - uses: actions/upload-artifact@v4
+        with:
+          name: design-review-examples
+          path: design-examples/*.xlsx
+      - name: Build P02 chart examples (synthetic)
+        run: python scripts/build_chart_examples.py chart-examples
+      - uses: actions/upload-artifact@v4
+        with:
+          name: adaptive-chart-review-examples
+          path: chart-examples/*.xlsx
+      - name: Build P05 interactive report examples (synthetic)
+        run: python scripts/build_interactive_examples.py interactive-examples
+      - uses: actions/upload-artifact@v4
+        with:
+          name: interactive-report-review-examples
+          path: interactive-examples/*.xlsx
+      - name: Build P07-A integrated examples
+        run: python scripts/build_integrated_examples.py integrated-examples
+      - uses: actions/upload-artifact@v4
+        with:
+          name: integrated-review-examples
+          path: integrated-examples/*.xlsx
+      - name: Build P07-B1 finance examples
+        run: python scripts/build_pnl_examples.py pnl-examples
+      - uses: actions/upload-artifact@v4
+        with:
+          name: live-pnl-review-examples
+          path: pnl-examples/*.xlsx
+      - name: Build P07-B2 costing examples
+        run: python scripts/build_cost_examples.py cost-examples
+      - uses: actions/upload-artifact@v4
+        with:
+          name: live-cost-review-examples
+          path: cost-examples/*.xlsx
+      - name: Build P07-C planning examples
+        run: python scripts/build_planning_examples.py planning-examples
+      - uses: actions/upload-artifact@v4
+        with:
+          name: live-planning-review-examples
+          path: planning-examples/*.xlsx
+      - name: Build P07-D quality examples
+        run: python scripts/build_quality_examples.py quality-examples
+      - uses: actions/upload-artifact@v4
+        with:
+          name: live-quality-review-examples
+          path: quality-examples/*.xlsx
+      - name: Build P07-E enterprise examples
+        run: python scripts/build_enterprise_examples.py enterprise-examples
+      - uses: actions/upload-artifact@v4
+        with:
+          name: live-enterprise-review-examples
+          path: enterprise-examples/*.xlsx
+      - name: Build P07-F bespoke examples
+        run: python scripts/build_bespoke_examples.py bespoke-examples
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bespoke-review-examples
+          path: bespoke-examples/*.xlsx
+      - name: P08-A independent batch QA of new fixtures
+        run: |
+          python scripts/qa_batch.py design-examples chart-examples interactive-examples integrated-examples pnl-examples cost-examples planning-examples quality-examples enterprise-examples bespoke-examples --output qa-batch.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: draft-qa-batch
+          path: qa-batch.json
+      - name: P08-B1 generation performance (synthetic 1k, 10k, 50k)
+        run: python scripts/benchmark_generation.py performance-examples
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: draft-performance-evidence
+          path: performance-examples/performance.json
       - run: python scripts/audit_project.py
       - run: |
           python scripts/build_quality.py quality-fa.xlsx --lang fa --calendar jalali --year 1405
