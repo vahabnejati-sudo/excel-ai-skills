@@ -65,7 +65,8 @@ def inspect(path):
                 if c.get("t")=="e" and v is not None and v.text=="#N/A":
                     stats["na_cache"]+=1
                     if "NA()" not in (f.text or "").upper():warn("NA_REQUIRES_REVIEW")
-                if c.get("t")=="str" and (v is None or not v.text):stats["blank_string_cache"]+=1
+                if v is not None and v.text is None:stats["empty_value_cache"]+=1
+                elif v is None:warn("MISSING_FORMULA_CACHE")
             # Compare calculated-column metadata to actual formula presence.
             for tp in root.findall(".//"+tag(M,"tablePart")):
                 rel=sr.get(tp.get(tag(R,"id")))
