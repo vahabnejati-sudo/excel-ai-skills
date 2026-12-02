@@ -66,6 +66,12 @@ jobs:
         with:
           name: interactive-report-review-examples
           path: interactive-examples/*.xlsx
+      - name: Build P07-A integrated examples
+        run: python scripts/build_integrated_examples.py integrated-examples
+      - uses: actions/upload-artifact@v4
+        with:
+          name: integrated-review-examples
+          path: integrated-examples/*.xlsx
       - run: python scripts/audit_project.py
       - run: |
           python scripts/build_quality.py quality-fa.xlsx --lang fa --calendar jalali --year 1405
