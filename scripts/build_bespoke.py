@@ -3,7 +3,7 @@
 Agent-owned schema and explicit arithmetic expressions, never arbitrary input
 formula strings. New workbooks only. No catalogue KPI or dashboard required.
 """
-import argparse,json,math
+import argparse,json
 from decimal import Decimal
 from datetime import date
 from pathlib import Path
@@ -151,7 +151,9 @@ def reference(entries,summaries):
 def build(path,req,*,demo=False):
     plan,theme,fields,keys,calcs,summaries,status=prepare(req);lang=plan["language"]
     t=lambda fa,en:fa if lang=="fa" else en if lang=="en" else fa+" / "+en
-    entries=evaluate_rows(fields,keys,calcs,req.get("demo_rows",[]) if demo else [])
+    rows=req.get("demo_rows",[]) if demo else []
+    if not isinstance(rows,list):raise ValueError("Synthetic rows must be a list")
+    entries=evaluate_rows(fields,keys,calcs,rows)
     expected=reference(entries,summaries)
     if expected["invalid"]:raise ValueError("Synthetic fixtures must be valid; test invalid cases with oracle")
     path=Path(path)
@@ -166,7 +168,15 @@ def build(path,req,*,demo=False):
             sheet.hide_gridlines(2);sheet.set_zoom(100);sheet.set_default_row(21);sheet.set_landscape();sheet.set_paper(9);sheet.fit_to_pages(1,0)
             sheet.set_tab_color(theme["color"]["header"])
             if lang!="en":sheet.right_to_left()
-        merge_text(data,0,0,0,len(names)-1,req["title"],st.get("title"));data.set_row(0,32)
+        # Keep a one-sheet register compact, embedding an approved logo where
+        # there is sufficient native column space. No decorative sheet.
+        logo=approved_logo(theme,max_width=110,max_height=28) if rep is None else None
+        if logo and len(names)>=4:
+            merge_text(data,0,0,0,len(names)-3,req["title"],st.get("title"))
+            stream,sx,sy=logo
+            if data.insert_image(0,len(names)-2,"logo",{"image_data":stream,"x_scale":sx,"y_scale":sy})!=0:raise ValueError("Logo embedding failed")
+        else:merge_text(data,0,0,0,len(names)-1,req["title"],st.get("title"))
+        data.set_row(0,32)
         merge_text(data,1,0,1,len(names)-1,req["note"]+" | "+(t("نمونه ساختگی","Synthetic data") if demo else t("ورود داده خام","Raw input")),st.get("note"));data.set_row(1,32)
         if rep:data.write_url("A3","internal:'"+rep.name+"'!A1",st.get("input","text"),t("خلاصه","Summary"))
         fmts=[st.get("input",fmt_kind(f["kind"])) for f in fields]+[st.get("calculated",c["kind"]) for c in calcs]+[st.get("calculated")]
@@ -208,7 +218,7 @@ def build(path,req,*,demo=False):
                 v=(valid if e["state"]=="valid" else invalid if e["state"]=="invalid" else "") if h==status else e["values"].get(h)
                 j=names.index(h);data.write_formula(i+4,j,f,fmts[j],float(v) if isinstance(v,Decimal) else v if v is not None else "")
             if e["state"]!="blank":
-                height,_=fit_row([str(e["values"].get(h) or "") for h in names],[f.width for f in fits],density=st.density)
+                height,_=fit_row([str(e["values"][h]) if e["values"].get(h) is not None else "" for h in names],[f.width for f in fits],density=st.density)
                 data.set_row(i+4,height)
         for i,f in enumerate(fields):
             if f["kind"] in NUMERIC:
@@ -253,7 +263,8 @@ def build(path,req,*,demo=False):
             rep.conditional_format("B6",{"type":"cell","criteria":">","value":0,"format":st.get("danger")})
             rep.print_area(0,0,7+len(summaries),5)
             rep.activate()
-    return {"expected":expected,"visual_acceptance":"NOT RUN","sheets":2 if summaries else 1}
+    return {"expected":expected,"visual_acceptance":"NOT RUN","sheets":2 if summaries else 1,
+            "warnings":st.warnings+([ "Approved logo omitted in narrow register; visual review needed." ] if not summaries and logo and len(names)<4 else [])}
 
 if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__);p.add_argument("request",type=Path);p.add_argument("output",type=Path);p.add_argument("--demo",action="store_true")
