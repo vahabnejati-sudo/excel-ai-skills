@@ -72,6 +72,12 @@ jobs:
         with:
           name: integrated-review-examples
           path: integrated-examples/*.xlsx
+      - name: Build P07-B1 finance examples
+        run: python scripts/build_pnl_examples.py pnl-examples
+      - uses: actions/upload-artifact@v4
+        with:
+          name: live-pnl-review-examples
+          path: pnl-examples/*.xlsx
       - run: python scripts/audit_project.py
       - run: |
           python scripts/build_quality.py quality-fa.xlsx --lang fa --calendar jalali --year 1405
