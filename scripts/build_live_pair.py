@@ -14,7 +14,7 @@ from theme_engine import resolve
 from format_engine import NativeStyles, fit_column
 from layout_engine import merge_text, write_selector, approved_logo
 from data_engine import native_checks
-from formula_engine import select_method, weighted_ratio, ratio_formula
+from formula_engine import select_method, weighted_ratio, ratio_formula, number
 from report_engine import Period, validate_periods, scope_formula, report_formulas, summarize, quoted
 from chart_engine import Observation, adaptive_column, choose_chart
 
@@ -23,7 +23,7 @@ def serial(d):
     return (d-date(1899,12,30)).days
 
 def prepare(req):
-    allowed={"consult","design","title","numerator","denominator","unit","periods","dimensions","demo_rows","subset","metric_id","component_kind"}
+    allowed={"consult","design","title","numerator","denominator","unit","periods","dimensions","demo_rows","subset","metric_id","component_kind","benchmarks"}
     if not isinstance(req,dict) or set(req)-allowed:raise ValueError("Unknown build request field")
     plan=consult(req["consult"])
     if plan["mode"]!="build" or not req["consult"].get("live",True):
@@ -56,6 +56,20 @@ def prepare(req):
     # Confirm an explicit weighted-ratio candidate with declared prerequisites.
     candidates=[x for x in plan["recommendations"] if x["id"]==req.get("metric_id") and x["method"]==select_method("weighted_ratio").name and x["status"]=="candidate_ready"]
     if not candidates:raise ValueError("Declare a suitable paired-rate recommendation with all prerequisites")
+    benchmarks=req.get("benchmarks")
+    if benchmarks is not None:
+        if not isinstance(benchmarks,dict) or set(benchmarks)!={"direction","target","limit","source","approved_by","scope_confirmed"}:
+            raise ValueError("Explicit approved benchmark contract required")
+        if benchmarks["direction"] not in ("lower","higher") or benchmarks["scope_confirmed"] is not True:
+            raise ValueError("Confirm benchmark applicability to all selected periods/dimensions")
+        for k in ("source","approved_by"):
+            if not isinstance(benchmarks[k],str) or not benchmarks[k].strip():raise ValueError("Benchmark evidence required")
+        for k in ("target","limit"):
+            if type(benchmarks[k]) not in (int,float) or number(benchmarks[k])<0:
+                raise ValueError("Nonnegative numeric benchmark fractions required")
+            if req["subset"] and benchmarks[k]>1:raise ValueError("Subset rate cannot exceed one")
+        if benchmarks["direction"]=="lower" and benchmarks["target"]>benchmarks["limit"] or benchmarks["direction"]=="higher" and benchmarks["target"]<benchmarks["limit"]:
+            raise ValueError("Target must be at least as demanding as acceptance limit")
     return plan,theme,periods,dims,all_label
 
 def build(path,req,*,demo=False):
@@ -198,10 +212,45 @@ def build(path,req,*,demo=False):
             v=res["rate"];rf=ratio_formula(f"C{i}",f"B{i}")
             report.write_formula(i-1,3,rf,st.get("calculated","percent"),float(v) if v is not None else "")
             obs.append(Observation(p.label,f'=IF(ISNUMBER({rq}D{i}),{rq}D{i},NA())',float(v) if v is not None else None))
+        thresholds={}
+        bench=req.get("benchmarks")
+        if bench is not None:
+            # Approved benchmark values are independent of observed performance.
+            # A changed value is not silently treated as approved; regenerate
+            # after review for a new source revision or scope.
+            data.set_column("J:K",23)
+            data.write_row("J4",[t("حدود مصوب","Approved benchmarks"),t("مقدار","Value")],st.get("header"))
+            for rr,role in ((5,"target"),(6,"limit")):
+                data.write_string(rr-1,9,t("هدف","Target") if role=="target" else t("حد پذیرش","Acceptance limit"),st.get("label"))
+                data.write_number(rr-1,10,bench[role],st.get("calculated","percent"))
+            data.write_string("J7",t("مرجع / نسخه","Source / revision"),st.get("label"))
+            data.write_string("K7",bench["source"],st.get("note"))
+            data.write_string("J8",t("تأییدکننده","Approved by"),st.get("label"))
+            data.write_string("K8",bench["approved_by"],st.get("note"))
+            guard=f'IFERROR(AND(ISNUMBER({dq}$K$5),ISNUMBER({dq}$K$6),{dq}$K$5={bench["target"]},{dq}$K$6={bench["limit"]},EXACT({dq}$K$7,{quoted(bench["source"])}),EXACT({dq}$K$8,{quoted(bench["approved_by"])})),FALSE)'
+            data.write_formula("K9","="+guard,None,True)
+            br=dq+"$K$9"
+            for rr,role in ((5,"target"),(6,"limit")):
+                ref=dq+"$K$"+str(rr)
+                thresholds[role]=[Observation(o.label,f'=IF({br},{ref},NA())',bench[role]) for o in obs]
+            # Summary status distinguishes target attainment from acceptance.
+            op="<=" if bench["direction"]=="lower" else ">="
+            for rr,source_row,role in ((16,5,"target"),(17,6,"limit")):
+                report.write_string(rr-1,0,t("هدف","Target") if role=="target" else t("حد پذیرش","Acceptance limit"),st.get("label"))
+                ref=dq+"$K$"+str(source_row)
+                report.write_formula(rr-1,1,f'=IF({br},{ref},"")',st.get("calculated","percent"),bench[role])
+                good=t("محقق شده","Met")
+                bad=t("محقق نشده","Not met")
+                pending=t("نامشخص","Unknown")
+                v=expected["rate"]
+                cache=pending if v is None else good if (v<=number(bench[role]) if op=="<=" else v>=number(bench[role])) else bad
+                report.write_formula(rr-1,2,f'=IF(AND(ISNUMBER($B$15),ISNUMBER(B{rr})),IF($B$15{op}B{rr},{quoted(good)},{quoted(bad)}),{quoted(pending)})',st.get("calculated"),cache)
+                for state,style in ((good,"success"),(bad,"danger"),(pending,"unknown")):
+                    report.conditional_format(rr-1,2,rr-1,2,{"type":"cell","criteria":"==","value":quoted(state),"format":st.get(style)})
         # The same selected scope powers all summary and trend formulas.
         if choose_chart("comparison",count=len(obs),units=["fraction"])=="column":
             adaptive_column(w,report,data,obs,theme=theme,title=t("نرخ دوره‌ای","Period rate"),unit=t("درصد","Percent"),
-                            number="percent",helper_col=16,control_row=7,control_col=5,anchor="F10",width=650,height=350)
+                            number="percent",helper_col=16,control_row=7,control_col=5,anchor="F10",width=650,height=350,thresholds=thresholds)
         else:
             chart=w.add_chart({"type":"bar"})
             chart.add_series({"name":t("نرخ","Rate"),"categories":[report.name,18,0,17+len(obs),0],"values":[report.name,18,3,17+len(obs),3],"fill":{"color":theme["color"]["actual"]}})
