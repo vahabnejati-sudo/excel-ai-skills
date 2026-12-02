@@ -84,6 +84,12 @@ jobs:
         with:
           name: live-cost-review-examples
           path: cost-examples/*.xlsx
+      - name: Build P07-C planning examples
+        run: python scripts/build_planning_examples.py planning-examples
+      - uses: actions/upload-artifact@v4
+        with:
+          name: live-planning-review-examples
+          path: planning-examples/*.xlsx
       - run: python scripts/audit_project.py
       - run: |
           python scripts/build_quality.py quality-fa.xlsx --lang fa --calendar jalali --year 1405
