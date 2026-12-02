@@ -30,7 +30,7 @@ class BatchQATests(unittest.TestCase):
             self.assertEqual(r["stats"]["calculated_columns"],1)
             self.assertEqual(r["stats"]["charts"],1)
             self.assertEqual(r["stats"]["na_cache"],1)
-            self.assertEqual(r["stats"]["blank_string_cache"],1)
+            self.assertEqual(r["stats"]["empty_value_cache"],1)
             self.assertEqual(batch([d])["gates"]["excel_recalculation"],"NOT RUN")
     def test_missing_formula(self):
         with tempfile.TemporaryDirectory() as d:
