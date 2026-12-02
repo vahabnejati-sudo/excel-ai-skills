@@ -12,27 +12,7 @@ from build_live_pair import build,prepare
 NS={"m":"http://schemas.openxmlformats.org/spreadsheetml/2006/main",
     "c":"http://schemas.openxmlformats.org/drawingml/2006/chart"}
 
-def request(lang="fa",domain="production"):
-    def t(fa,en):return fa if lang=="fa" else en if lang=="en" else fa+" / "+en
-    quality=domain=="quality"
-    product=t("محصول","Product")
-    a,b=t("محصول الف","Product A"),t("محصول ب","Product B")
-    unit=t("عدد","Count") if quality else t("کیلوگرم","kg")
-    return {"consult":{"mode":"build","goal":"Synthetic paired rate","domain":domain,
-                       "fields":["inspected_count","nonconforming_count"] if quality else ["input_mass","waste_mass"],
-                       "language":lang,"calendar":"gregorian"},
-            "design":{"archetype":"quality" if quality else "food","brand":{"kind":"user_selected","primary":"#123456"}},
-            "metric_id":"nonconformance" if quality else "waste",
-            "title":t("نرخ عدم انطباق","Nonconformance rate") if quality else t("درصد ضایعات","Waste rate"),
-            "numerator":t("تعداد نامنطبق","Nonconforming count") if quality else t("ضایعات","Waste"),
-            "denominator":t("تعداد بازرسی","Inspected count") if quality else t("ورودی","Input"),
-            "unit":unit,"subset":True,
-            "periods":[{"label":t("سه ماه","Three months"),"start":"2026-01-01","end":"2026-04-01"},
-                       {"label":t("ژانویه","January"),"start":"2026-01-01","end":"2026-02-01"},
-                       {"label":t("فوریه","February"),"start":"2026-02-01","end":"2026-03-01"},
-                       {"label":t("مارس","March"),"start":"2026-03-01","end":"2026-04-01"}],
-            "dimensions":[{"header":product,"options":[a,b]}],
-            "demo_rows":[["001","2026-01-02",a,1,100],["002","2026-02-02",b,2,400],["003","2026-03-02",a,100,200]]}
+from build_integrated_examples import request
 
 class IntegratedPairTests(unittest.TestCase):
     def test_three_locales_blank_and_demo(self):
@@ -75,6 +55,11 @@ class IntegratedPairTests(unittest.TestCase):
             result=build(Path(d)/"quality.xlsx",request("en","quality"),demo=True)
             self.assertEqual(result["expected"]["numerator"],103)
             self.assertEqual(result["expected"]["denominator"],700)
+
+    def test_fractional_counts_rejected(self):
+        r=request("en","quality");r["demo_rows"][0][-1]=100.5
+        with tempfile.TemporaryDirectory() as d,self.assertRaises(ValueError):
+            build(Path(d)/"bad.xlsx",r,demo=True)
 
     def test_explicit_contract(self):
         for patch in ({"metric_id":"invented"},{"subset":None},{"periods":[]},
