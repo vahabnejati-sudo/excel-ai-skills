@@ -162,3 +162,9 @@ For every phase record commit, changed files, test commands/results, actual Exce
 - Code head `3c35f008e3f444c087b4c573a6725f995c5ec0ec` passed [Skill checks](https://github.com/vahabnejati-sudo/excel-ai-skills/actions/runs/46819140021): 140 Python tests, 72/72 structural fixture checks and all six generation benchmarks with structure and independent cache arithmetic PASS.
 - Observed audit peak worker RSS at 50k rows decreased from 646.12 to 396.61 MiB (bespoke, 38.6%) and from 734.00 to 389.43 MiB (pair, 46.9%). All six individual comparison results and limitations are recorded in [acceptance matrix](acceptance-matrix.md). Evidence artifact ID 15575325502; source job 143248185385. Other runs on the same head may still be pending; no claim about their outcome.
 - P08-B2 structural/memory evidence verified; P08 remains IN PROGRESS. Next independent gate is target Excel X01–X15 (start with 1k smoke harness), plus blind agent X16. Real Excel exact-key alternatives cannot be accepted on Python evidence alone. If target Excel is unavailable, retain NOT RUN; do not silently replace exact validation. No main, merge, version or release change; P09 remains blocked until approval.
+
+### Cloud recovery on draft PR #10
+
+- Continued from verified remote head `3367ea2`. The earlier local head `d8ca6fd` was unavailable in the checkout and GitHub commit lookup. The branch already contained the structural scanner, 72-fixture evidence, generation benchmarks and Excel Desktop smoke harness.
+- Added the Persian shipment inspection/sorting workbook, the exact review fixture inventory, the data-analysis skill route, targeted synthetic finance repair evidence, the X16 rehearsal record and a machine-readable Excel Desktop skip path. See [handover](../PROJECT_HANDOVER.md).
+- P08 remains in progress. Target Excel acceptance X01–X15 and blind evaluation X16 remain NOT RUN. The full approved 60-material catalogue is pending.

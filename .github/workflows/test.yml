@@ -110,12 +110,41 @@ jobs:
           path: bespoke-examples/*.xlsx
       - name: P08-A independent batch QA of new fixtures
         run: |
-          python scripts/qa_batch.py design-examples chart-examples interactive-examples integrated-examples pnl-examples cost-examples planning-examples quality-examples enterprise-examples bespoke-examples --output qa-batch.json
+          python scripts/qa_batch.py design-examples chart-examples interactive-examples integrated-examples pnl-examples cost-examples planning-examples quality-examples enterprise-examples bespoke-examples --manifest references/review-fixtures.txt --output qa-batch.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: draft-qa-batch
           path: qa-batch.json
+      - name: Build Persian shipment inspection workbooks and check packages
+        run: |
+          mkdir sorting-inspection
+          python scripts/build_sorting_inspection.py sorting-inspection/sorting-inspection-fa-blank.xlsx
+          python scripts/build_sorting_inspection.py sorting-inspection/sorting-inspection-fa-synthetic.xlsx --demo
+          python scripts/qa_batch.py sorting-inspection --output sorting-inspection/workbook-qa.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sorting-inspection-fa
+          path: sorting-inspection/
+          if-no-files-found: error
+      - name: Check repair on a disposable synthetic Persian P&L copy
+        run: python scripts/check_finance_repair.py finance-repair
+      - name: Record that this runner did not execute Excel Desktop
+        shell: pwsh
+        run: |
+          ./scripts/test_excel_desktop.ps1 -RecordNotRun -Reason "Microsoft Excel Desktop is unavailable on the Linux runner." -OutputDirectory excel-desktop
+          $report = Get-Content -Raw excel-desktop/excel-evidence.json | ConvertFrom-Json
+          if ($report.result -ne "NOT RUN" -or $report.tests.Count -ne 0 -or $null -ne $report.excel_version) {
+            throw "Invalid Excel Desktop skip evidence"
+          }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: draft-recovery-evidence
+          path: |
+            finance-repair/repair-evidence.json
+            finance-repair/finance-repaired-copy-fa.xlsx
+            excel-desktop/excel-evidence.json
       - name: P08-B1 generation performance (synthetic 1k, 10k, 50k)
         run: python scripts/benchmark_generation.py performance-examples
       - uses: actions/upload-artifact@v4

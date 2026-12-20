@@ -1,17 +1,30 @@
 # P08-B2: Windows desktop Excel smoke test on a disposable copy of a generated
 # English benchmark fixture. Requires locally installed desktop Excel.
-# Not executed in Linux CI. Use an empty output directory; never use customer files.
-[CmdletBinding()]
+# Linux CI can record a skip without starting Excel. Use a new output directory.
+[CmdletBinding(DefaultParameterSetName="Run")]
 param(
-    [Parameter(Mandatory=$true)][string]$Fixture,
+    [Parameter(Mandatory=$true,ParameterSetName="Run")][string]$Fixture,
     [Parameter(Mandatory=$true)][string]$OutputDirectory,
-    [ValidateSet("bespoke","pair")][string]$Family="bespoke",
-    [ValidateSet(1000,10000,50000)][int]$Rows=1000
+    [Parameter(ParameterSetName="Run")][ValidateSet("bespoke","pair")][string]$Family="bespoke",
+    [Parameter(ParameterSetName="Run")][ValidateSet(1000,10000,50000)][int]$Rows=1000,
+    [Parameter(Mandatory=$true,ParameterSetName="Skip")][switch]$RecordNotRun,
+    [Parameter(Mandatory=$true,ParameterSetName="Skip")][ValidateNotNullOrEmpty()][string]$Reason
 )
 $ErrorActionPreference="Stop"
+if (Test-Path -LiteralPath $OutputDirectory) { throw "Choose a new output directory." }
+if ($RecordNotRun) {
+    $dest=(New-Item -ItemType Directory -Path $OutputDirectory).FullName
+    $report=[ordered]@{
+        family=$null; rows=$null; fixture_sha256=$null
+        platform=[Environment]::OSVersion.VersionString
+        excel_version=$null; excel_build=$null; tests=@()
+        result="NOT RUN"; visual_print_mobile="NOT RUN"; reason=$Reason
+    }
+    $report | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath (Join-Path $dest "excel-evidence.json") -Encoding UTF8
+    return
+}
 $src=(Resolve-Path -LiteralPath $Fixture).Path
 if ([IO.Path]::GetFileName($src) -ne "$Family-$Rows.xlsx") { throw "Use the matching generated benchmark fixture." }
-if (Test-Path -LiteralPath $OutputDirectory) { throw "Choose a new output directory." }
 $dest=(New-Item -ItemType Directory -Path $OutputDirectory).FullName
 $copy=Join-Path $dest "excel-test.xlsx"
 Copy-Item -LiteralPath $src -Destination $copy
@@ -120,7 +133,12 @@ try {
     if ((Get-FileHash -LiteralPath $src -Algorithm SHA256).Hash -ne $originalHash) { throw "Original fixture changed" }
     $report.result="PASS"
 } catch {
-    $report.result="FAIL"; $report.error=$_.Exception.Message
+    if ($null -eq $excel) {
+        $report.reason="Excel COM could not start"
+    } else {
+        $report.result="FAIL"
+    }
+    $report.error=$_.Exception.Message
     throw
 } finally {
     if ($null -ne $wb) { try { $wb.Close($false) } catch {} }

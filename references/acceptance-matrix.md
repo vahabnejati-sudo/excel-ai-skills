@@ -7,8 +7,10 @@ maintainer explicitly approves the final evidence; current published v2.0.0 is f
 
 Run after generating the ten new fixture directories:
 
-    python scripts/qa_batch.py design-examples chart-examples interactive-examples integrated-examples pnl-examples cost-examples planning-examples quality-examples enterprise-examples bespoke-examples --output qa-batch.json
+    python scripts/qa_batch.py design-examples chart-examples interactive-examples integrated-examples pnl-examples cost-examples planning-examples quality-examples enterprise-examples bespoke-examples --manifest references/review-fixtures.txt --output qa-batch.json
 
+The checked-in inventory requires all 72 named fixtures. Missing, unexpected
+or repeated paths fail inventory even if all present packages pass structure.
 CI uploads draft-qa-batch, including individual package status, SHA-256, formula,
 table and chart counts and diagnostic warning counts. The scanner checks the
 existing OOXML diagnostics, absent table formulas, chart sheet references,
@@ -46,7 +48,10 @@ Python oracle tests. The following are minimum cases, not exhaustive.
 | X15 | 1k/10k/50k source rows, target client and machine recorded | Measure open/recalc/filter/append/save time, memory and size; no arbitrary universal SLA |
 | X16 | Blind natural-language prompts for advice/build/repair | Relevant method, source verification or explicit gap, no forced template/dashboard, no invented limits |
 
-All X01–X16 currently NOT RUN in Microsoft Excel or blind agent evaluation.
+X01–X15 remain NOT RUN in Microsoft Excel. The synthetic one-cell finance
+repair has independent arithmetic and OOXML evidence for X14. The [X16
+rehearsal](x16-evaluation.md) has recorded evidence. Blind acceptance remains
+NOT RUN.
 A Python fixture reference is an expected-value oracle, not proof of X01–X16.
 Record every defect separately with severity, reproduction, fix, retest
 evidence. Resolve correctness blockers before acceptance. Test actual target
@@ -117,6 +122,14 @@ pending actual Windows/Excel validation. Inspect the script before use;
 record failures and retain the evidence JSON. Do not bypass organizational
 PowerShell execution policy. Remaining X01–X16 checks still require
 separate evidence.
+
+Where Microsoft Excel is unavailable, record the reason without starting
+Excel or requiring a fixture:
+
+    pwsh -NoProfile -File scripts/test_excel_desktop.ps1 -RecordNotRun -Reason "Microsoft Excel Desktop unavailable" -OutputDirectory excel-desktop
+
+This writes `excel-evidence.json` with `NOT RUN`, an empty test list and no
+Excel version. Linux CI verifies this evidence schema.
 
 ## E. P08-B2 memory and exact-key review
 

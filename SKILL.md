@@ -1,6 +1,6 @@
 ---
 name: excel-professional-master
-description: Build, audit and repair professional Excel workbooks and enterprise KPI dashboards in Persian and English with Solar Hijri and Gregorian dates. Use for production, planning, QC, QA, food safety, warehouse, accounting, costing, sales, procurement, R&D, HR, maintenance, HSE, management, logistics, marketing, projects and other organizational reporting. ساخت و کنترل اکسل، شاخص سازمانی و داشبورد فارسی و انگلیسی، تاریخ شمسی، تولید، کیفیت، انبار، مالی، فروش، تحقیق و توسعه و مدیریت.
+description: Analyze spreadsheet data and build, audit and repair professional Excel workbooks and enterprise KPI dashboards in Persian and English with Solar Hijri and Gregorian dates. Use for production, planning, QC, QA, food safety, warehouse, accounting, costing, sales, procurement, R&D, HR, maintenance, HSE, management, logistics, marketing, projects and other organizational reporting. ساخت و کنترل اکسل، شاخص سازمانی و داشبورد فارسی و انگلیسی، تاریخ شمسی، تولید، کیفیت، انبار، مالی، فروش، تحقیق و توسعه و مدیریت.
 ---
 # Excel Professional Master v2.0.0
 
@@ -54,11 +54,13 @@ Read [Raw-data-first workbook acceptance contract / قرارداد اکسل دا
 - [QA and acceptance tests / کنترل کیفیت](references/qa.md)
 
 ## Task routing / مسیر اجرا
+- Data analysis: follow [Data analysis / تحلیل داده](references/data-analysis.md) when the user supplies data and asks what it shows, how it changed, or why records disagree. Inspect and reconcile the supplied data, compute the requested results, and deliver findings with coverage and reproducible methods. Build a workbook or chart if the request or the analysis warrants it.
 - New report: read reporting playbooks, formula engineering and design; pick the smallest useful workbook. For a production boundary report, use the tested starter generator when its scope fits. Do not force the example schema onto unrelated reports.
 - Existing file: inventory features and back up; preserve original structure and values; review only authorized changes.
 - Food/audit: read food evidence and sources before selecting criteria; evaluate approved requirements separately from performance targets.
 - Delivery: apply implementation QA gates, report limitations and provide exact refresh instructions.
 - گزارش جدید: ابتدا نوع گزارش، فرمول و طراحی؛ قالب تولید فقط برای دامنه مناسب. فایل موجود: حفظ ساختار و نسخه پشتیبان. گزارش ایمنی: شواهد و حدود مصوب. تحویل: کنترل پذیرش و راهنمای به‌روزرسانی.
+- تحلیل داده: ابتدا دانه‌بندی، شناسه، نوع داده، واحد و پوشش را بررسی کن. محاسبات خواسته‌شده را انجام بده و یافته‌ها، مغایرت‌ها و روش بازتولید را ارائه کن.
 - [Formula engineering / مهندسی فرمول](references/formula-engineering.md)
 - [Reporting playbooks / الگوهای گزارش](references/reporting-playbooks.md)
 - [Food evidence playbooks / شواهد صنایع غذایی](references/food-evidence-playbooks.md)

@@ -118,21 +118,42 @@ def inspect(path):
         stats["bytes"]=Path(path).stat().st_size
     return {"file":str(path),"status":"FAIL" if errors else "PASS","errors":errors,"warnings":dict(warnings),"stats":dict(stats),"sha256":hashlib.sha256(Path(path).read_bytes()).hexdigest()}
 
-def batch(directories):
-    reports=[];missing=[]
+def batch(directories, expected=None):
+    reports=[];missing=[];inventory=Counter()
     for root in directories:
         p=Path(root);files=sorted(p.glob("*.xlsx"))
         if not files:missing.append(str(p))
-        for f in files:reports.append(inspect(f))
-    return {"status":"FAIL" if missing or any(r["status"]=="FAIL" for r in reports) else "PASS",
-            "files":len(reports),"missing_directories":missing,
-            "gates":{"package_structure":"FAIL" if missing or any(r["status"]=="FAIL" for r in reports) else "PASS",
+        for f in files:
+            inventory[f"{p.name}/{f.name}"]+=1
+            reports.append(inspect(f))
+    structure="FAIL" if missing or any(r["status"]=="FAIL" for r in reports) else "PASS"
+    completeness={"status":"NOT RUN"}
+    if expected is not None:
+        wanted=set(expected)
+        absent=sorted(wanted-inventory.keys())
+        unexpected=sorted(inventory.keys()-wanted)
+        duplicates=sorted(name for name,count in inventory.items() if count>1)
+        completeness={"status":"FAIL" if absent or unexpected or duplicates else "PASS",
+                      "expected":len(wanted),"found":len(inventory),"missing":absent,
+                      "unexpected":unexpected,"duplicates":duplicates}
+    return {"status":"FAIL" if "FAIL" in (structure,completeness["status"]) else "PASS",
+            "files":len(reports),"missing_directories":missing,"inventory":completeness,
+            "gates":{"package_structure":structure,
                      "excel_recalculation":"NOT RUN","excel_append_edit_delete":"NOT RUN","visual_print_mobile":"NOT RUN","release":"NOT RUN"},
             "reports":reports}
 
 if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__);p.add_argument("directories",nargs="+",type=Path);p.add_argument("--output",type=Path,required=True)
-    a=p.parse_args();r=batch(a.directories);a.output.write_text(json.dumps(r,ensure_ascii=False,indent=2),encoding="utf-8")
+    p.add_argument("--manifest",type=Path,help="Expected directory/file.xlsx paths, one per line")
+    a=p.parse_args()
+    expected=None
+    if a.manifest:
+        expected=a.manifest.read_text(encoding="utf-8").splitlines()
+        if (not expected or len(set(expected))!=len(expected)
+                or any(not re.fullmatch(r"[\w-]+/[\w-]+\.xlsx",name) for name in expected)):
+            p.error("Manifest must contain unique directory/file.xlsx paths")
+    r=batch(a.directories,expected)
+    a.output.write_text(json.dumps(r,ensure_ascii=False,indent=2),encoding="utf-8")
     print(json.dumps({k:v for k,v in r.items() if k!="reports"},ensure_ascii=False))
     for f in r["reports"]:
         if f["errors"]:print(f["file"],f["errors"][:10])

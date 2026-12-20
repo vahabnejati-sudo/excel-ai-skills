@@ -24,6 +24,20 @@ def mutate(src,dst,part,fn):
                 root=ET.fromstring(raw);fn(root);raw=ET.tostring(root,encoding="utf-8")
             b.writestr(name,raw)
 class BatchQATests(unittest.TestCase):
+    def test_same_count_does_not_hide_a_missing_fixture(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d)/"fixtures"
+            root.mkdir()
+            fixture(root/"replacement.xlsx")
+            report=batch([root], ["fixtures/expected.xlsx"])
+            self.assertEqual(report["status"],"FAIL")
+            self.assertEqual(report["gates"]["package_structure"],"PASS")
+            self.assertEqual(report["inventory"]["missing"],["fixtures/expected.xlsx"])
+            self.assertEqual(report["inventory"]["unexpected"],["fixtures/replacement.xlsx"])
+            expected=["fixtures/replacement.xlsx"]
+            self.assertEqual(batch([root],expected)["inventory"]["status"],"PASS")
+            self.assertEqual(batch([root,root],expected)["inventory"]["duplicates"],expected)
+
     def test_valid_fixture(self):
         with tempfile.TemporaryDirectory() as d:
             p=Path(d)/"good.xlsx";fixture(p);r=inspect(p)
