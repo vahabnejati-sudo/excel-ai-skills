@@ -168,3 +168,8 @@ For every phase record commit, changed files, test commands/results, actual Exce
 - Continued from verified remote head `3367ea2`. The earlier local head `d8ca6fd` was unavailable in the checkout and GitHub commit lookup. The branch already contained the structural scanner, 72-fixture evidence, generation benchmarks and Excel Desktop smoke harness.
 - Added the Persian shipment inspection/sorting workbook, the exact review fixture inventory, the data-analysis skill route, targeted synthetic finance repair evidence, the X16 rehearsal record and a machine-readable Excel Desktop skip path. See [handover](../PROJECT_HANDOVER.md).
 - P08 remains in progress. Target Excel acceptance X01–X15 and blind evaluation X16 remain NOT RUN. The full approved 60-material catalogue is pending.
+
+### P03 read-only XLSX preflight
+
+- Added explicit worksheet and A1-range input to the existing schema profiler. The same JSON report now works on CSV or native XLSX, preserves worksheet coordinates and distinguishes native numeric values, text IDs, blanks, formulas and error cells.
+- Formula caches remain source evidence and are excluded from normalization. XLSX ingestion is a bounded preflight stage. Native refresh, Excel acceptance and wider generator integration remain open.

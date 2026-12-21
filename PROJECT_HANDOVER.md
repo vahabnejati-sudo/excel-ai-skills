@@ -32,3 +32,9 @@ Download `sorting-inspection-fa-blank.xlsx` and `sorting-inspection-fa-synthetic
 ## Pending gates
 
 Microsoft Excel Desktop X01–X15 are `NOT RUN`. Linux evidence covers package structure, independently computed expected values and synthetic repair preservation. Opening, recalculating, expanding native tables, printing and rendering in Excel still need target-client evidence. The benchmark harness remains opt-in on Windows with Excel. X16 blind acceptance is `NOT RUN`. Merge and release require separate maintainer approval.
+
+## P03 continuation
+
+The raw-data profiler now supports read-only XLSX intake through an explicitly selected worksheet and A1 rectangle. Use the existing JSON schema and inspect the reported source coordinates, cell types, raw values and issues before analysis. Mapped formula cells require separate review of the calculation and cache. For examples and supported input, see [Raw data engine](references/raw-data-engine.md#read-only-xlsx-preflight).
+
+Local preflight on the synthetic sorting workbook read four inspection records, including the explicit zero-weight shipment, and reconciled the received weight to 175 kg.

@@ -1,6 +1,6 @@
 # Data analysis / تحلیل داده
 
-Use this route when a user supplies records and needs findings, reconciliation, a comparison or a reproducible analysis. For teaching or building an editable workflow, also see [consulting workflow](consulting-workflow.md). Use [raw data engine](raw-data-engine.md) for explicit field mapping and [formula engineering](formula-engineering.md) to choose a compatible workbook calculation method.
+Use this route when a user supplies records and needs findings, reconciliation, a comparison or a reproducible analysis. For teaching or building an editable workflow, also see [consulting workflow](consulting-workflow.md). Use [raw data engine](raw-data-engine.md) for explicit field mapping and read-only CSV/XLSX preflight, and [formula engineering](formula-engineering.md) to choose a compatible workbook calculation method.
 
 1. Restate the analytical question, scope, period, calendar and units. Inventory the supplied sheets/files, filters and coverage. Identify what one row represents, the primary key and how rows relate between tables. Resolve business definitions from the supplied records or approved settings.
 2. Preserve original data. Profile types, blanks, zeros, identifiers, duplicates, date gaps and inconsistent units before aggregating. Keep leading zeros and exact identifier matching where that is the declared key. List unmatched rows and conversions separately. For mixed periods, currencies or units, reconcile within scope before making comparisons.

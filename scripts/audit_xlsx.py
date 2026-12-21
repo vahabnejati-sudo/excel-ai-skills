@@ -13,6 +13,11 @@ MAX_BYTES = 128 * 1024 * 1024
 MAX_MEMBERS = 20000
 
 
+def has_dtd_or_entity(raw):
+    """Reject DTD/entity declarations before handing package XML to the parser."""
+    return bool(re.search(br'<!\s*(DOCTYPE|ENTITY)\b', raw.replace(b'\x00', b''), re.I))
+
+
 def stream_worksheet(source, visit_cell):
     """Visit direct sheetData/row/c cells and release each completed row.
 
@@ -63,7 +68,7 @@ def scan(path):
                 start_findings=len(findings)
                 try:
                     raw=z.read(name)
-                    if re.search(br'<!\s*(DOCTYPE|ENTITY)\b', raw.replace(b'\x00',b''), re.I):
+                    if has_dtd_or_entity(raw):
                         add('error','XML_DECLARATION',name,'DTD/entity declaration rejected')
                         continue
                     if re.fullmatch(r'xl/worksheets/[^/]+\.xml',name):

@@ -116,7 +116,8 @@ def normalize(v,f,calendar):
     mode=f.get("percent_input")
     marked=isinstance(v,str) and v.strip().endswith(("%","٪"))
     if kind=="percent" and marked!=(mode=="marked"):raise ValueError("Percent convention mismatch")
-    n=decimal_value(v,separator=f.get("decimal","."),thousands=f.get("thousands"),percent=kind=="percent")
+    n=v if isinstance(v,Decimal) and v.is_finite() else decimal_value(
+        v,separator=f.get("decimal","."),thousands=f.get("thousands"),percent=kind=="percent")
     if mode=="points":n/=100
     if "factor" in f:n*=decimal_value(f["factor"])
     if kind=="integer" and n!=n.to_integral_value():raise ValueError("Expected integer")
@@ -128,6 +129,8 @@ def profile(headers,records,schema,*,calendar=None):
     if not isinstance(schema,dict) or set(schema)-{"fields","key"}:raise ValueError("Invalid schema object")
     if not headers or any(not isinstance(h,str) or not h.strip() for h in headers) or len(set(headers))!=len(headers):raise ValueError("Invalid source headers")
     fields,keys=schema_fields(schema,headers)
+    source_indices={header:i for i,header in enumerate(headers)}
+    mappings=[(f,source_indices[f["source"]]) for f in fields]
     results=[];key_rows={}
     for record in records:
         raw=list(record["values"])
@@ -135,11 +138,20 @@ def profile(headers,records,schema,*,calendar=None):
         issues=row["issues"];out=row["normalized"]
         if len(raw)!=len(headers):
             issues.append({"code":"ROW_WIDTH","field":None})
-        if all(missing(v) for v in raw) and len(raw)==len(headers):
+        source_cells=record.get("cells",{})
+        if source_cells:
+            row["source_cells"]=source_cells
+        if (all(missing(v) for v in raw) and len(raw)==len(headers)
+                and not any(cell.get("issue") for cell in source_cells.values())):
             row["status"]="blank";results.append(row);continue
-        for f in fields:
-            name=f["name"];i=headers.index(f["source"])
+        for f,i in mappings:
+            name=f["name"]
             v=raw[i] if i<len(raw) else None
+            source_issue=source_cells.get(i,{}).get("issue")
+            if source_issue:
+                out[name]=None
+                issues.append({"code":source_issue,"field":name})
+                continue
             if missing(v):
                 out[name]=None
                 if f.get("required",False) or name in keys:issues.append({"code":"MISSING","field":name})
@@ -198,13 +210,26 @@ def native_checks(table,fields,keys,*,valid="Valid",invalid="Invalid"):
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("source",type=Path);p.add_argument("schema",type=Path)
-    p.add_argument("--delimiter",default=",");p.add_argument("--calendar",type=Path)
+    p.add_argument("--delimiter");p.add_argument("--calendar",type=Path)
+    p.add_argument("--sheet",help="Exact source worksheet name for XLSX")
+    p.add_argument("--range",dest="selection",help="Explicit XLSX rectangle including headers, e.g. A3:F24")
     a=p.parse_args()
-    headers,records=read_csv(a.source,delimiter=a.delimiter)
+    source=None
+    if a.source.suffix.lower()==".xlsx":
+        if a.sheet is None or a.selection is None or a.delimiter is not None:
+            p.error("XLSX requires --sheet and --range")
+        from xlsx_source import read_xlsx
+        headers,records,source=read_xlsx(a.source,a.sheet,a.selection)
+    else:
+        if a.sheet is not None or a.selection is not None:
+            p.error("--sheet and --range require an XLSX source")
+        headers,records=read_csv(a.source,delimiter="," if a.delimiter is None else a.delimiter)
     calendar=None
     if a.calendar:
         with a.calendar.open(encoding="utf-8-sig",newline="") as f:
             calendar={r["JalaliDate"]:r["GregorianDate"] for r in csv.DictReader(f)}
     result=profile(headers,records,json.loads(a.schema.read_text(encoding="utf-8")),calendar=calendar)
+    if source:
+        result["source"]=source
     print(json.dumps(result,ensure_ascii=False,indent=2,default=str))
 if __name__=="__main__":main()
