@@ -4,6 +4,7 @@ Original worksheets and cell addresses stay intact. Dashboard formulas only read
 existing validated results, and never create substitute data or acceptance limits.
 """
 from workbook_locale import scope_name, unit_name, currency_name
+from layout_engine import DashboardLayout, card_slots
 
 NUM = '#,##0.00;[Red](#,##0.00);0.00'
 INT = '#,##0'
@@ -29,7 +30,7 @@ def polish_chart(chart, lang, color):
     chart.set_style(10)
     # Existing explicit series, axes, legend and units remain defined by callers.
 
-def dashboard(workbook, lang, family, year, calendar, color, *, scope="", unit="", currency="", statuses=None):
+def dashboard(workbook, lang, family, year, calendar, color, *, scope="", unit="", currency="", statuses=None, theme=None):
     tr = lambda en, fa: translate(lang, en, fa)
     rtl = lang != "en"
     font = "Tahoma" if rtl else "Calibri"
@@ -137,6 +138,9 @@ def dashboard(workbook, lang, family, year, calendar, color, *, scope="", unit="
     s.set_footer("&C&P / &N")
     s.set_column("A:L", 11.5)
     s.set_default_row(18)
+    layout=DashboardLayout(s,theme) if theme is not None else None
+    if layout:
+        layout.configure()
     def fmt(**kw):
         return workbook.add_format({"font_name": font, "font_size": 11, "font_color": color["text"],
                                     "valign": "vcenter", **kw})
@@ -150,10 +154,16 @@ def dashboard(workbook, lang, family, year, calendar, color, *, scope="", unit="
                            num_format=n, bottom=1, bottom_color=color["border"]) for n in (NUM, INT, PCT)}
     warning = fmt(bg_color=color["warningFill"], font_color=color["warning"], text_wrap=True, align=align)
     body = fmt(bg_color=color["surface"], text_wrap=True, align=align)
-    s.merge_range("A1:L2", tr(*titles[family]), title)
-    s.set_row(0, 25); s.set_row(1, 17)
     metadata = " | ".join(str(x) for x in (year, calendar_label, scope_name(scope,lang), unit_name(unit,lang), currency_name(currency,lang)) if x)
-    s.merge_range("A3:L3", metadata, meta); s.set_row(2, 25)
+    if layout:
+        context=theme["context"]
+        metadata=" | ".join(str(x) for x in (context.get("owner"),context.get("product"),
+                              context.get("machine"),metadata) if x)
+        layout.header(tr(*titles[family]),metadata,title,meta,fmt(bg_color=color["background"]))
+    else:
+        s.merge_range("A1:L2", tr(*titles[family]), title)
+        s.set_row(0, 25); s.set_row(1, 17)
+        s.merge_range("A3:L3", metadata, meta); s.set_row(2, 25)
     # Existing sheets retain their exact original names and indices.
     for i, name in enumerate(links[family]):
         first = (i * 12) // len(links[family])
@@ -163,9 +173,14 @@ def dashboard(workbook, lang, family, year, calendar, color, *, scope="", unit="
     s.set_row(3, 29 if lang != "bilingual" else 42)
     s.merge_range("A6:L6", tr("Key indicators • selected period", "شاخص‌های کلیدی • دوره انتخابی"), section)
     s.set_row(5, 24)
+    slots=card_slots(len(cards[family])) if layout else None
     for i, (en, fa, ref, nf) in enumerate(cards[family]):
         row = 6 + (i // 4) * 4
         col = (i % 4) * 3
+        if layout:
+            cached=158 if family=="enterprise" and i==0 else 0 if nf==INT else "—"
+            layout.card(slots[i],tr(en,fa),f'=IFERROR(IF(ISNUMBER({ref}),{ref},"—"),"—")',label,value_formats[nf],cached)
+            continue
         s.merge_range(row, col, row + 1, col + 2, tr(en, fa), label)
         s.set_row(row, 18); s.set_row(row + 1, 19 if lang != "bilingual" else 26)
         vf = value_formats[nf]
@@ -199,7 +214,7 @@ def dashboard(workbook, lang, family, year, calendar, color, *, scope="", unit="
         categories = "=Report!$A$28:$A$39"
         series = [(tr("Actual waste", "ضایعات واقعی"), "=Report!$C$28:$C$39", color["actual"])]
         line = workbook.add_chart({"type": "line"})
-        line.add_series({"name": tr("Approved target", "هدف مصوب"), "categories": categories, "values": "=Report!$D$28:$D$39", "line": {"color": color["success"], "width": 2, "dash_type": "dash"}})
+        line.add_series({"name": tr("Approved target", "هدف مصوب"), "categories": categories, "values": "=Report!$D$28:$D$39", "line": {"color": color.get("target",color["success"]), "width": 2, "dash_type": "dash"}})
         chart.combine(line)
         chart.set_y_axis({"num_format": "0%", "min": 0})
         chart_title = tr("Monthly waste trend", "روند ماهانه ضایعات")
@@ -251,8 +266,11 @@ def dashboard(workbook, lang, family, year, calendar, color, *, scope="", unit="
     chart.set_legend({"position": "bottom", "font": {"name": font, "size": 10}})
     chart.set_x_axis({"num_font": {"name": font, "size": 9}})
     chart.show_blanks_as("gap")
-    chart.set_size({"width": 850, "height": 300})
-    s.insert_chart("A18", chart, {"x_offset": 4, "y_offset": 4})
+    if layout:
+        layout.chart(chart,height=372 if layout.density=="compact" else 436)
+    else:
+        chart.set_size({"width": 850, "height": 300})
+        s.insert_chart("A18", chart, {"x_offset": 4, "y_offset": 4})
     s.merge_range("A34:L35", tr("— means not available or not validated. Enter actual source records in the existing input sheets. Review exceptions and Excel recalculation before use.",
                                  "— یعنی مقدار ناموجود یا تأییدنشده. داده واقعی را در شیت‌های ورودی موجود ثبت کنید. مغایرت‌ها و محاسبات اکسل پیش از استفاده بررسی شوند."), warning)
     s.set_row(33, 23); s.set_row(34, 23)

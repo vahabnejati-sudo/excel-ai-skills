@@ -1,0 +1,20 @@
+{
+  "owner": "Synthetic example",
+  "archetype": "food",
+  "locale": "fa",
+  "density": "compact",
+  "product": "Herbal products",
+  "machine": "Line 01",
+  "period": "1405-Q3",
+  "season": "autumn",
+  "brand": {
+    "kind": "user_selected",
+    "primary": "#234B35",
+    "secondary": "#57865A"
+  },
+  "categories": [
+    "product-001",
+    "product-002",
+    "line-001"
+  ]
+}

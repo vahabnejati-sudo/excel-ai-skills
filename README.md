@@ -23,6 +23,8 @@
 
 *Illustrative design, synthetic data — not an Excel screenshot. Release assets contain native blank workbooks.*
 
+Use the [industrial workflows guide](references/industrial-workflows.md) for step-by-step guidance, data analysis, tailored workbook construction, and repair across departments.
+
 ## Get started
 
 | Need | Download or guide |
