@@ -15,7 +15,7 @@ Baseline evidence: [Skill checks](https://github.com/vahabnejati-sudo/excel-ai-s
 
 ## Persian shipment inspection and sorting
 
-Download `sorting-inspection-fa-blank.xlsx` and `sorting-inspection-fa-synthetic.xlsx` from the `sorting-inspection-fa` artifact on the [PR checks](https://github.com/vahabnejati-sudo/excel-ai-skills/pull/10/checks), or generate them with the commands in [Data analysis](references/data-analysis.md).
+Download `sorting-inspection-fa-blank.xlsx` and `sorting-inspection-fa-synthetic.xlsx` from the `sorting-inspection-fa` artifact on the [PR checks](https://github.com/vahabnejati-sudo/excel-ai-skills/pull/10/checks), or generate them with the commands in the [shipment and sorting example](references/shipment-sorting-example.md).
 
 - Enter one inspection per shipment and one row per sorting run. Preserve text identifiers, including leading zeros. Match each run to its exact shipment ID. Use the inspection table's calculated columns for the per-shipment figures and the report sheet for totals.
 - Reported figures cover the recorded rows. The received weight is counted once per inspection. The rate uses the received weight of shipments with logged sorting runs. Record only the incremental waste in each run and split runs when crew size changes. Net minutes are elapsed less stops, and person-hours are net minutes multiplied by headcount and divided by 60. Unknown metrics and zero denominators appear blank. Measured zero is numeric.
@@ -38,3 +38,7 @@ Microsoft Excel Desktop X01–X15 are `NOT RUN`. Linux evidence covers package s
 The raw-data profiler now supports read-only XLSX intake through an explicitly selected worksheet and A1 rectangle. Use the existing JSON schema and inspect the reported source coordinates, cell types, raw values and issues before analysis. Mapped formula cells require separate review of the calculation and cache. For examples and supported input, see [Raw data engine](references/raw-data-engine.md#read-only-xlsx-preflight).
 
 Local preflight on the synthetic sorting workbook read four inspection records, including the explicit zero-weight shipment, and reconciled the received weight to 175 kg.
+
+## Industrial skill scope
+
+Start with the [industrial workflows guide](references/industrial-workflows.md) for advice, analysis, custom XLSX construction, or repair. The consulting engine now accepts an analysis mode and recognizes maintenance, procurement, logistics, HSE and utilities with domain-specific prerequisites. The Persian shipment workbook is linked as one worked application. A regression builds a Persian procurement workbook with the bespoke generator and checks that 100 ordered less 10 cancelled and 50 received leaves 40 open. This test checks the package and cached result.

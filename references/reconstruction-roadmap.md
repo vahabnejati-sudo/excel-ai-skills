@@ -173,3 +173,8 @@ For every phase record commit, changed files, test commands/results, actual Exce
 
 - Added explicit worksheet and A1-range input to the existing schema profiler. The same JSON report now works on CSV or native XLSX, preserves worksheet coordinates and distinguishes native numeric values, text IDs, blanks, formulas and error cells.
 - Formula caches remain source evidence and are excluded from normalization. XLSX ingestion is a bounded preflight stage. Native refresh, Excel acceptance and wider generator integration remain open.
+
+### P06 industrial coverage and P07 bespoke integration
+
+- Moved industrial task routing to the entry point of the skill and documented operational workflows across departments. The shipment workbook remains available as a worked example.
+- Extended structured consulting with an explicit analysis mode and candidate checks for maintenance, procurement, logistics, HSE and utilities. Added a bespoke purchase-line workbook regression with independent arithmetic. Target Excel and blind evaluation remain open.

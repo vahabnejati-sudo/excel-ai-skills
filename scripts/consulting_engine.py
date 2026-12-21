@@ -39,6 +39,47 @@ RULES={
         Recommendation("stock","موجودی قابل تطبیق","Reconciled stock",("item_id","opening_quantity","receipts","issues"),"aggregate","quantity","opening + receipts - issues per item/location","table","Reconcile stock movement","essential"),
         Recommendation("expiry","اقلام نزدیک انقضا","Approaching expiry",("item_id","lot_id","expiry_date","stock_quantity"),"aggregate","quantity","sum positive stock within approved warning window","exception table","Prioritize expiry review",settings=("as_of_date","expiry_warning_days")),
     ),
+    "maintenance":(
+        Recommendation("downtime","زمان توقف تجهیز","Equipment downtime",
+            ("asset_id","event_id","start","end","stop_class"),"aggregate","minutes",
+            "sum clipped, nonoverlapping stop intervals per asset and period","comparison",
+            "Separate downtime from repair labor",settings=("report_period","stop_classification")),
+        Recommendation("overdue_pm","سرویس پیشگیرانه معوق","Overdue preventive maintenance",
+            ("work_order_id","asset_id","due_date","status"),"aggregate","count",
+            "count unique eligible open PM work orders due before the as-of date","exception table",
+            "Prioritize overdue work",settings=("as_of_date","open_pm_definition"),direction="lower"),
+    ),
+    "procurement":(
+        Recommendation("open_po","مقدار باز سفارش خرید","Open purchase quantity",
+            ("po_line_id","item_id","ordered_qty","cancelled_qty","accepted_received_qty","unit"),
+            "aggregate","quantity by unit",
+            "ordered less approved cancellation and accepted receipts per purchase line","exception table",
+            "Reconcile partial receipts and find over-receipts",priority="essential",
+            settings=("receipt_and_cancellation_policy",)),
+    ),
+    "logistics":(
+        Recommendation("otif","تحویل به‌موقع و کامل","On-time in-full delivery",
+            ("commitment_id","promised_at","delivered_at","committed_qty","delivered_qty"),
+            "weighted_ratio","fraction",
+            "count eligible commitments meeting both approved tests / count of eligible commitments",
+            "comparison","Identify service shortfalls",
+            settings=("eligibility_definition","on_time_rule","in_full_rule"),direction="higher"),
+    ),
+    "hse":(
+        Recommendation("overdue_actions","اقدام اصلاحی معوق ایمنی","Overdue safety actions",
+            ("action_id","site_id","due_date","status"),"aggregate","count",
+            "count unique open actions due before the approved as-of date","exception table",
+            "Follow up outstanding actions",priority="essential",
+            settings=("as_of_date","open_status_definition"),direction="lower"),
+    ),
+    "utilities":(
+        Recommendation("energy_intensity","شدت مصرف انرژی","Energy intensity",
+            ("period","boundary_id","energy_kwh","eligible_output","output_unit"),"weighted_ratio",
+            "kWh per eligible output unit",
+            "sum reconciled energy / sum eligible output for a consistent boundary and unit",
+            "line","Compare comparable energy intensity",
+            settings=("energy_boundary","output_definition","meter_reconciliation"),direction="lower"),
+    ),
     "finance":(
         Recommendation("variance","انحراف بودجه","Budget variance",("category","actual_amount"),"aggregate","currency","approved budget - actual amount per category","comparison","Explain budget differences",settings=("budget","currency")),
         Recommendation("expenses","هزینه به تفکیک گروه","Spending by category",("date","category","actual_amount"),"aggregate","currency","sum signed expense per category and period","bar","Identify major expenses",settings=("currency",)),
@@ -65,6 +106,11 @@ SOURCE_ROUTES={
     "production":("manufacturing","report_design"),
     "quality":("quality","measurement"),
     "inventory":("supply_chain",),
+    "maintenance":("asset_management","manufacturing"),
+    "procurement":("supply_chain","procurement_policy"),
+    "logistics":("supply_chain","service_contract"),
+    "hse":("occupational_safety",),
+    "utilities":("energy_management","measurement"),
     "finance":("accounting",),
     "research":("study_method",),
     "sales":("accounting",),
@@ -110,7 +156,7 @@ def consult(request):
     allowed={"mode","goal","domain","fields","settings","capabilities","live","minimal","language","calendar","jurisdiction","regulated","food","custom"}
     if not isinstance(request,dict) or set(request)-allowed:raise ValueError("Invalid request")
     mode=request.get("mode");domain=request.get("domain")
-    if mode not in ("advice","build","repair") or domain not in RULES:
+    if mode not in ("advice","analysis","build","repair") or domain not in RULES:
         raise ValueError("Agent must declare request mode and domain")
     if not isinstance(request.get("goal"),str) or not request["goal"].strip():raise ValueError("Goal required")
     lang=request.get("language","fa")
@@ -155,7 +201,8 @@ def consult(request):
     if request.get("regulated"):routes.append("applicable_regulator")
     if request.get("jurisdiction")=="IR":routes.append("iran_authority_if_applicable")
     return {"mode":mode,"goal":request["goal"],"language":lang,"calendar":calendar,"domain":domain,
-            "action":{"advice":"teach exact steps","build":"build editable workbook","repair":"preserve and audit original; save separate copy"}[mode],
+            "action":{"advice":"teach exact steps","analysis":"reconcile source records and report findings",
+                      "build":"build editable workbook","repair":"preserve and audit original; save separate copy"}[mode],
             "recommendations":suggestions[:6],"remaining_recommendation_count":max(0,len(suggestions)-6),
             "source_routes":routes,"source_status":"verification_required" if routes else "no domain source route selected",
             "automatic_dashboard":False,"release_authorized":False}

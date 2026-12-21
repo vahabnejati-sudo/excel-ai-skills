@@ -23,12 +23,40 @@ class ConsultingEngineTests(unittest.TestCase):
         self.assertFalse(p["release_authorized"])
 
     def test_routing_and_minimal_register(self):
-        for mode,action in [("advice","teach exact steps"),("build","build editable workbook"),("repair","preserve and audit original; save separate copy")]:
+        for mode,action in [("advice","teach exact steps"),("analysis","reconcile source records and report findings"),
+                            ("build","build editable workbook"),("repair","preserve and audit original; save separate copy")]:
             p=consult(self.request(mode=mode,domain="register",minimal=True,fields=["record_id"]))
             self.assertEqual(p["action"],action)
             self.assertEqual([x["id"] for x in p["recommendations"]],["duplicates"])
             self.assertFalse(p["automatic_dashboard"])
         self.assertEqual(consult(self.request(domain="general"))["recommendations"],[])
+
+    def test_industrial_routes_check_domain_specific_prerequisites(self):
+        cases = [
+            ("maintenance", "downtime", ["asset_id", "event_id", "start", "end", "stop_class"],
+             ["report_period", "stop_classification"], "manufacturing"),
+            ("procurement", "open_po", ["po_line_id", "item_id", "ordered_qty", "cancelled_qty", "accepted_received_qty", "unit"],
+             ["receipt_and_cancellation_policy"], "procurement_policy"),
+            ("logistics", "otif", ["commitment_id", "promised_at", "delivered_at", "committed_qty", "delivered_qty"],
+             ["eligibility_definition", "on_time_rule", "in_full_rule"], "service_contract"),
+            ("hse", "overdue_actions", ["action_id", "site_id", "due_date", "status"],
+             ["as_of_date", "open_status_definition"], "occupational_safety"),
+            ("utilities", "energy_intensity", ["period", "boundary_id", "energy_kwh", "eligible_output", "output_unit"],
+             ["energy_boundary", "output_definition", "meter_reconciliation"], "energy_management"),
+        ]
+        for domain, metric, fields, settings, route in cases:
+            with self.subTest(domain=domain):
+                plan = consult(self.request(domain=domain, mode="analysis", fields=fields))
+                item = next(candidate for candidate in plan["recommendations"] if candidate["id"] == metric)
+                self.assertEqual(item["status"], "prerequisites_missing")
+                self.assertEqual(item["missing_settings"], settings)
+                self.assertIn(route, plan["source_routes"])
+                self.assertFalse(plan["automatic_dashboard"])
+                plan = consult(self.request(domain=domain, fields=fields, settings=settings))
+                item = next(candidate for candidate in plan["recommendations"] if candidate["id"] == metric)
+                self.assertEqual(item["status"], "candidate_ready")
+                self.assertIsNone(item["threshold"])
+                self.assertFalse(item["implementation_authorized"])
 
     def test_budget_and_project_settings(self):
         p=consult(self.request(domain="finance",fields=["date","actual_amount","category"],settings=["currency"]))

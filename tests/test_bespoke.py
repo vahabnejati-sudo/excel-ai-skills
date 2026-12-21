@@ -9,6 +9,37 @@ from build_bespoke_examples import request
 N={"m":"http://schemas.openxmlformats.org/spreadsheetml/2006/main"}
 def cell(tree,addr):return tree.find(".//m:c[@r='"+addr+"']",N)
 class BespokeTests(unittest.TestCase):
+    def test_build_a_persian_purchase_line_reconciliation(self):
+        headers = ["شناسه ردیف خرید", "مقدار سفارش", "لغو مصوب", "دریافت پذیرفته‌شده"]
+        ordered, cancelled, received = ({"field": header} for header in headers[1:])
+        remaining = "مانده سفارش"
+        request = {
+            "consult": {"mode": "build", "goal": "تطبیق ردیف‌های خرید یک کالا",
+                        "domain": "procurement", "language": "fa"},
+            "design": {"archetype": "general"},
+            "title": "تطبیق سفارش خرید",
+            "note": "مقدارها به عدد ثبت می‌شوند. دریافت‌ها پیش از ورود به سطح ردیف خرید تجمیع شده‌اند.",
+            "key": [headers[0]],
+            "fields": [{"header": headers[0], "kind": "identifier", "required": True}] + [
+                {"header": header, "kind": "integer", "minimum": 0, "required": True}
+                for header in headers[1:]
+            ],
+            "calculations": [{"header": remaining, "kind": "number", "expression": {
+                "op": "sub", "left": {"op": "sub", "left": ordered, "right": cancelled}, "right": received
+            }}],
+            "summaries": [{"label": "جمع مانده", "op": "sum", "field": remaining, "kind": "number"}],
+            "demo_rows": [["001", 100, 10, 50], ["002", 25, 0, 25]],
+        }
+        with tempfile.TemporaryDirectory() as folder:
+            output = Path(folder) / "purchase.xlsx"
+            build(output, request, demo=True)
+            with zipfile.ZipFile(output) as package:
+                sheet = ET.fromstring(package.read("xl/worksheets/sheet2.xml"))
+                total = cell(sheet, "B9")
+                self.assertIn("SUMIFS", total.findtext("m:f", namespaces=N))
+                self.assertEqual(Decimal(total.findtext("m:v", namespaces=N)), 40)
+                self.assertFalse(any(name.startswith("xl/charts/") for name in package.namelist()))
+
     def test_oracle(self):
         req=request("en","study");_,_,fields,keys,calcs,sums,_=prepare(req)
         rows=req["demo_rows"]
